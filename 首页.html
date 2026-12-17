@@ -2,916 +2,784 @@
 <html lang="zh-CN">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>倾城的个人博客</title>
-    <!-- 共享样式:变量 → 基础 → 加载动画 → 导航 → 页脚 → 图片放大 -->
+    <!-- 共享样式: 变量 → 基础 → 导航 → 页脚 → 图片放大 -->
     <link rel="stylesheet" href="./css/variables.css">
     <link rel="stylesheet" href="./css/base.css">
-    <link rel="stylesheet" href="./css/加载动画.css">
     <link rel="stylesheet" href="./css/navigation.css">
     <link rel="stylesheet" href="./css/页脚.css">
     <link rel="stylesheet" href="./css/image-zoom.css">
     <style>
         /* ==================== 首页专属样式 ==================== */
 
-        /* ==================== 轮播图 - 16:9 横屏版 ==================== */
-        .fullscreen-slider {
+        main { padding: 0; }
+
+        /* ---------- Hero 全屏轮播 ---------- */
+        .hero-slider {
             position: relative;
-            /* 宽度同时受窗口和视口高度约束,保证 16:9 永远成立 */
-            width: min(100%, calc(100vh * 16 / 9));
-            aspect-ratio: 16 / 9;
-            margin-inline: auto;        /* 居中 */
+            /* 高度同时受视口高度和宽度约束:
+               窗口拉窄/竖屏时不再一味拉高, 避免 16:9 横图被 object-fit: cover 裁成只剩中间一条 */
+            height: min(clamp(540px, 100vh, 980px), max(540px, 68vw));
             overflow: hidden;
-            /* 深色径向渐变:模拟画廊/暗房氛围 */
-            background: radial-gradient(
-                ellipse at center,
-                #2a2e42 0%,
-                #1a1d2e 55%,
-                #0f1120 100%
-            );
-            /* 圆角和内阴影:像照片挂在墙上 */
-            border-radius: 8px;
-            box-shadow:
-                inset 0 0 80px rgba(0, 0, 0, 0.4),
-                0 8px 32px rgba(0, 0, 0, 0.15);
-            /* 关键:开启容器查询,让 cqi 单位生效(基于容器宽度) */
-            container-type: inline-size;
-        }
-
-        .slider-wrapper {
-            position: relative;
-            width: 100%;
-            height: 100%;
-        }
-
-        /* 渐变蒙层:深色背景下的轻微托底,不再需要那么重 */
-        .slider-overlay {
-            position: absolute;
-            inset: 0;
-            border-radius: 8px;
-            background: linear-gradient(
-                to bottom,
-                rgba(0,0,0,0.25) 0%,
-                rgba(0,0,0,0.05) 30%,
-                rgba(0,0,0,0) 55%,
-                rgba(0,0,0,0.35) 85%,
-                rgba(0,0,0,0.55) 100%
-            );
-            z-index: 2;
-            pointer-events: none;
+            background: #0e0d0c;
+            color: #fff;
         }
 
         .slider-item {
             position: absolute;
             inset: 0;
             opacity: 0;
-            transition: opacity 1.2s ease;
-            overflow: hidden;
+            visibility: hidden;
+            transition: opacity 1.4s ease, visibility 1.4s ease;
         }
 
         .slider-item.active {
             opacity: 1;
+            visibility: visible;
+            z-index: 1;
         }
 
         .slider-item img {
             width: 100%;
             height: 100%;
-            object-fit: cover;       /* 填满整个 9:16 容器,略微裁剪 */
-            object-position: center; /* 居中裁切,保留主体 */
-            /* 静态显示,不做任何 Ken Burns 动画 */
+            object-fit: cover;
+            object-position: center;
+            transform: scale(1.06);
+            transition: transform 7s ease-out;
         }
 
-        /* 图注(每张图独立) */
-        .slider-text {
+        .slider-item.active img {
+            transform: scale(1);
+        }
+
+        .slider-shade {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            background:
+                linear-gradient(180deg, rgba(10, 10, 9, 0.55) 0%, rgba(10, 10, 9, 0.1) 30%, rgba(10, 10, 9, 0.08) 52%, rgba(10, 10, 9, 0.66) 100%),
+                linear-gradient(90deg, rgba(10, 10, 9, 0.56) 0%, rgba(10, 10, 9, 0.12) 48%, rgba(10, 10, 9, 0) 72%);
+        }
+
+        /* 主标题区 (左下) */
+        .hero-inner {
             position: absolute;
             left: 0;
             right: 0;
-            bottom: 110px;
-            text-align: center;
-            color: var(--white);
-            z-index: 5;
-            padding: 0 24px;
+            bottom: clamp(132px, 20vh, 196px);
+            z-index: 3;
+            width: 100%;
+            max-width: 1240px;
+            margin: 0 auto;
+            padding: 0 32px;
         }
 
-        /* 父容器只控制透明度,内部元素各自控制位移,实现分级入场 */
-        .slider-text {
-            opacity: 0;
-            transition: opacity 0.6s ease 0.3s;
+        .hero-inner > * {
+            animation: heroUp 1s cubic-bezier(0.22, 0.61, 0.36, 1) both;
         }
-        .slider-item.active .slider-text { opacity: 1; }
+        .hero-inner > *:nth-child(1) { animation-delay: 0.15s; }
+        .hero-inner > *:nth-child(2) { animation-delay: 0.28s; }
+        .hero-inner > *:nth-child(3) { animation-delay: 0.42s; }
+        .hero-inner > *:nth-child(4) { animation-delay: 0.56s; }
 
-        /* 徽章:先入场,从下方 24px 滑入 + 微微缩放 */
-        .slider-text .badge {
-            display: inline-block;
-            padding: 0.6cqi 1.6cqi;
-            background: rgba(255,255,255,0.15);
-            backdrop-filter: blur(10px);
-            -webkit-backdrop-filter: blur(10px);
-            border: 1px solid rgba(255,255,255,0.25);
-            border-radius: 20px;
-            font-size: clamp(10px, 0.9cqi, 14px);
-            letter-spacing: 4px;
-            margin-bottom: 1.5cqi;
-            opacity: 0;
-            transform: translateY(24px) scale(0.9);
-            transition:
-                opacity 0.7s cubic-bezier(0.22, 0.61, 0.36, 1) 0.4s,
-                transform 0.7s cubic-bezier(0.22, 0.61, 0.36, 1) 0.4s,
-                letter-spacing 0.7s cubic-bezier(0.22, 0.61, 0.36, 1) 0.4s;
-        }
-        .slider-item.active .slider-text .badge {
-            opacity: 1;
-            transform: translateY(0) scale(1);
-            letter-spacing: 2px;        /* 收紧字距,有"就位"感 */
+        @keyframes heroUp {
+            from { opacity: 0; transform: translateY(26px); }
+            to   { opacity: 1; transform: translateY(0); }
         }
 
-        /* 字:在徽章之后入场 */
-        .slider-text .caption {
-            font-size: clamp(16px, 2cqi, 32px);    /* 基于容器宽度 */
-            font-weight: 300;
-            letter-spacing: 8px;        /* 入场前字距撑开 */
-            text-shadow: 0 2px 12px rgba(0,0,0,0.6);
-            line-height: 1.5;
-            opacity: 0;
-            transform: translateY(28px);
-            transition:
-                opacity 0.8s cubic-bezier(0.22, 0.61, 0.36, 1) 0.65s,
-                transform 0.8s cubic-bezier(0.22, 0.61, 0.36, 1) 0.65s,
-                letter-spacing 0.8s cubic-bezier(0.22, 0.61, 0.36, 1) 0.65s;
+        .hero-eyebrow {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            font-size: 11px;
+            font-weight: 500;
+            letter-spacing: 0.38em;
+            text-transform: uppercase;
+            color: var(--accent-soft);
+            margin-bottom: 24px;
         }
-        .slider-item.active .slider-text .caption {
+
+        .hero-eyebrow::before {
+            content: '';
+            width: 36px;
+            height: 1px;
+            background: var(--accent-soft);
+        }
+
+        .hero-title {
+            font-family: var(--font-serif);
+            font-size: clamp(38px, 5.4vw, 76px);
+            font-weight: 600;
+            letter-spacing: 0.08em;
+            line-height: 1.18;
+            color: #fff;
+            margin-bottom: 18px;
+            text-shadow: 0 2px 34px rgba(0, 0, 0, 0.35);
+        }
+
+        .hero-sub {
+            font-size: clamp(14px, 1.25vw, 17px);
+            letter-spacing: 0.24em;
+            color: rgba(255, 255, 255, 0.82);
+            margin-bottom: 38px;
+        }
+
+        .hero-actions {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .hero-actions a {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 14px 28px;
+            font-size: 13px;
+            letter-spacing: 0.18em;
+            text-decoration: none;
+            border-radius: 2px;
+            transition: var(--transition);
+        }
+
+        .btn-solid {
+            background: var(--paper);
+            color: var(--ink);
+            border: 1px solid var(--paper);
+        }
+
+        .btn-solid:hover {
+            background: var(--accent-soft);
+            border-color: var(--accent-soft);
+            gap: 16px;
+        }
+
+        .btn-ghost {
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.42);
+            background: rgba(10, 10, 9, 0.12);
+            -webkit-backdrop-filter: blur(6px);
+            backdrop-filter: blur(6px);
+        }
+
+        .btn-ghost:hover {
+            background: rgba(255, 255, 255, 0.14);
+            border-color: #fff;
+        }
+
+        /* 每张图的图注 (左下角, 位于主标题区下方) */
+        .slider-caption {
+            position: absolute;
+            bottom: 42px;
+            left: max(32px, calc((100% - 1240px) / 2 + 32px));
+            z-index: 3;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            opacity: 0;
+            transform: translateY(10px);
+            transition: opacity 0.8s ease 0.55s, transform 0.8s ease 0.55s;
+        }
+
+        .slider-item.active .slider-caption {
             opacity: 1;
             transform: translateY(0);
-            letter-spacing: 2px;        /* 字距收紧 */
         }
 
-        /* 顶部品牌标题(始终显示) */
-        .slider-title {
-            position: absolute;
-            top: 30px;
-            left: 50%;
-            transform: translateX(-50%);
-            text-align: center;
-            color: var(--white);
-            z-index: 5;
-            padding: 0 20px;
-            opacity: 0.92;
+        .slider-caption .badge {
+            display: inline-block;
+            padding: 5px 14px;
+            font-size: 11px;
+            letter-spacing: 0.18em;
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.32);
+            background: rgba(10, 10, 9, 0.25);
+            -webkit-backdrop-filter: blur(8px);
+            backdrop-filter: blur(8px);
+            border-radius: 999px;
+            white-space: nowrap;
         }
 
-        .slider-title {
-            animation: titleFloat 5s ease-in-out infinite;
-        }
-
-        @keyframes titleFloat {
-            0%, 100% { transform: translateX(-50%) translateY(0); }
-            50%      { transform: translateX(-50%) translateY(-4px); }
-        }
-
-        .slider-title h1 {
-            font-size: clamp(18px, 2.2cqi, 34px);   /* 基于容器宽度 */
-            margin-bottom: 4px;
+        .slider-caption .caption {
+            font-family: var(--font-serif);
+            font-size: 17px;
             font-weight: 600;
-            letter-spacing: 6px;
-            text-shadow: 0 2px 8px rgba(0,0,0,0.5);
+            letter-spacing: 0.12em;
+            color: #fff;
+            margin: 0;
+            white-space: nowrap;
         }
 
-        .slider-title .divider {
-            width: 40px;
-            height: 2px;
-            background: var(--primary);
-            margin: 8px auto;
-            transform-origin: center;
-            animation: dividerPulse 4s ease-in-out infinite;
-        }
-
-        @keyframes dividerPulse {
-            0%, 100% { transform: scaleX(1); opacity: 1; }
-            50%      { transform: scaleX(1.6); opacity: 0.7; }
-        }
-
-        .slider-title p {
-            font-size: clamp(11px, 1cqi, 16px);     /* 基于容器宽度 */
-            letter-spacing: 4px;
-            opacity: 0.85;
-            text-shadow: 0 2px 8px rgba(0,0,0,0.5);
-        }
-
-        /* 右上角计数器 */
-        .slider-counter {
+        /* 右上计数器 */
+        .hero-counter {
             position: absolute;
-            top: 3cqi;
-            right: 4cqi;
-            color: var(--white);
-            font-family: 'Courier New', monospace;
-            font-size: clamp(11px, 1cqi, 16px);
-            letter-spacing: 3px;
-            z-index: 5;
-            opacity: 0.9;
-        }
-        .slider-counter .current {
-            font-size: clamp(22px, 2.4cqi, 40px);
-            font-weight: 600;
-        }
-        .slider-counter .separator {
-            margin: 0 8px;
-            opacity: 0.5;
-        }
-        .slider-counter .total {
-            opacity: 0.6;
+            top: 114px;
+            right: max(32px, calc((100% - 1240px) / 2 + 32px));
+            z-index: 4;
+            display: flex;
+            align-items: baseline;
+            gap: 8px;
+            color: #fff;
+            font-family: var(--font-serif);
         }
 
-        /* 箭头控件(SVG 图标) */
-        .slider-control {
+        .hero-counter .current {
+            font-size: 46px;
+            line-height: 1;
+            letter-spacing: 0.02em;
+        }
+
+        .hero-counter .sep {
+            font-size: 15px;
+            opacity: 0.45;
+        }
+
+        .hero-counter .total {
+            font-size: 13px;
+            letter-spacing: 0.18em;
+            opacity: 0.72;
+        }
+
+        /* 左右切换箭头 */
+        .hero-arrow {
             position: absolute;
             top: 50%;
             transform: translateY(-50%);
-            background: rgba(255,255,255,0.12);
-            backdrop-filter: blur(10px);
-            -webkit-backdrop-filter: blur(10px);
-            border: 1px solid rgba(255,255,255,0.25);
-            color: var(--white);
-            width: 5.5cqi;
-            height: 5.5cqi;
+            z-index: 5;
+            width: 48px;
+            height: 48px;
             border-radius: 50%;
+            border: 1px solid rgba(255, 255, 255, 0.34);
+            background: rgba(10, 10, 9, 0.2);
+            -webkit-backdrop-filter: blur(8px);
+            backdrop-filter: blur(8px);
+            color: #fff;
             cursor: pointer;
-            z-index: 10;
             display: flex;
             align-items: center;
             justify-content: center;
-            opacity: 0;
-            transition: opacity 0.4s ease, background 0.3s ease, transform 0.3s ease;
+            transition: background 0.3s ease, border-color 0.3s ease;
         }
 
-        .fullscreen-slider:hover .slider-control {
-            opacity: 1;
+        .hero-arrow:hover {
+            background: rgba(255, 255, 255, 0.16);
+            border-color: #fff;
         }
 
-        .slider-control:hover {
-            background: var(--primary);
-            border-color: var(--primary);
-            transform: translateY(-50%) scale(1.08);
-        }
-
-        .slider-control svg {
-            width: 2.2cqi;
-            height: 2.2cqi;
+        .hero-arrow svg {
+            width: 18px;
+            height: 18px;
             fill: none;
             stroke: currentColor;
-            stroke-width: 2;
+            stroke-width: 1.5;
             stroke-linecap: round;
             stroke-linejoin: round;
         }
 
-        .prev-control { left: 3.6cqi; }
-        .next-control { right: 3.6cqi; }
+        .prev-control { left: 28px; }
+        .next-control { right: 28px; }
 
-        /* 进度条式指示点(底部) */
+        /* 底部进度指示条 */
         .slider-dots {
             position: absolute;
-            bottom: 3.6cqi;
-            left: 50%;
-            transform: translateX(-50%);
+            bottom: 48px;
+            right: max(32px, calc((100% - 1240px) / 2 + 32px));
+            z-index: 4;
             display: flex;
-            gap: 1.2cqi;
-            z-index: 10;
+            gap: 8px;
         }
 
         .slider-dot {
             position: relative;
-            width: 3.6cqi;
-            height: 0.4cqi;
-            border-radius: 2px;
-            background: rgba(255,255,255,0.25);
+            width: 34px;
+            height: 2px;
+            background: rgba(255, 255, 255, 0.28);
             cursor: pointer;
-            overflow: visible;
-            transition: background 0.3s ease, transform 0.3s ease;
+            overflow: hidden;
+            transition: transform 0.3s ease;
         }
-        .slider-dot:hover { transform: scaleY(1.5); }
 
-        /* 进度填充层:激活时从左到右长出来 + 蓝色辉光 */
+        .slider-dot:hover { transform: scaleY(2); }
+
         .slider-dot::after {
             content: '';
             position: absolute;
             inset: 0;
-            border-radius: 2px;
-            background: linear-gradient(to right, var(--white), var(--primary));
+            background: var(--accent-soft);
             transform: scaleX(0);
-            transform-origin: left;
-            transition: transform 0.3s ease;
-            box-shadow: 0 0 0 rgba(74, 144, 226, 0);
+            transform-origin: left center;
         }
 
         .slider-dot.active::after {
-            transform: scaleX(1);
-            animation: dotProgress 5s linear forwards;
+            animation: dotProgress 6s linear forwards;
         }
 
         @keyframes dotProgress {
-            from { transform: scaleX(0); box-shadow: 0 0 0 rgba(74, 144, 226, 0); }
-            50%  { box-shadow: 0 0 10px rgba(74, 144, 226, 0.6); }
-            to   { transform: scaleX(1); box-shadow: 0 0 6px rgba(74, 144, 226, 0.4); }
+            from { transform: scaleX(0); }
+            to   { transform: scaleX(1); }
         }
 
-        /* ==================== 内容区域 ==================== */
-        main {
-            padding: 80px 0;
+        /* ---------- 关于摄影师 (编辑部导语) ---------- */
+        .intro {
+            padding: 112px 0 20px;
         }
 
-        /* 个人名片 - 响应式卡片 */
-        .card-container {
+        .intro-grid {
+            display: grid;
+            grid-template-columns: 1fr 1.15fr;
+            gap: 72px;
+            align-items: start;
+        }
+
+        .intro-title {
+            font-family: var(--font-serif);
+            font-size: clamp(30px, 3.5vw, 46px);
+            font-weight: 600;
+            letter-spacing: 0.05em;
+            line-height: 1.45;
+            color: var(--ink);
+        }
+
+        .intro-title .dot { color: var(--accent); }
+
+        .intro-person {
             display: flex;
             align-items: center;
-            gap: 40px;
-            padding: 40px;
-            background: var(--white);
-            border-radius: var(--radius);
-            box-shadow: var(--shadow);
-            margin-bottom: 80px;
+            gap: 18px;
+            margin-bottom: 24px;
         }
 
-        .card-avatar {
+        .intro-avatar {
+            width: 68px;
+            height: 68px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 1px solid var(--line-strong);
+            padding: 4px;
+            background: #fff;
             flex-shrink: 0;
         }
 
-        .card-avatar img {
-            width: 120px;
-            height: 120px;
-            border-radius: 10%;
-            object-fit: cover;
-            border: 4px solid var(--primary);
+        .intro-name {
+            font-family: var(--font-serif);
+            font-size: 22px;
+            font-weight: 600;
+            letter-spacing: 0.1em;
+            color: var(--ink);
+            line-height: 1.3;
         }
 
-        .card-info {
+        .intro-role {
+            font-size: 13px;
+            letter-spacing: 0.08em;
+            color: var(--muted);
+            margin-top: 4px;
+        }
+
+        .intro-text {
+            font-size: 15.5px;
+            line-height: 2;
+            color: var(--ink-text);
+            letter-spacing: 0.02em;
+            max-width: 520px;
+            margin-bottom: 34px;
+        }
+
+        .intro-stats {
+            display: flex;
+            border-top: 1px solid var(--line);
+            padding-top: 28px;
+            max-width: 520px;
+        }
+
+        .intro-stats > div {
             flex: 1;
+            padding-left: 28px;
+            border-left: 1px solid var(--line);
         }
 
-        .card-info h2 {
-            font-size: 28px;
-            margin-bottom: 10px;
-            color: var(--text-dark);
+        .intro-stats > div:first-child {
+            padding-left: 0;
+            border-left: none;
         }
 
-        .card-tag {
-            color: var(--primary);
-            font-weight: bold;
-            margin-bottom: 10px;
-            font-size: 16px;
+        .intro-stats dt {
+            font-family: var(--font-serif);
+            font-size: 40px;
+            font-weight: 600;
+            line-height: 1.1;
+            color: var(--ink);
+            letter-spacing: 0.02em;
         }
 
-        .card-style {
-            color: var(--text-light);
-            font-size: 15px;
+        .intro-stats dt span {
+            font-family: var(--font-serif);
+            font-size: 17px;
+            color: var(--accent-dark);
+            margin-left: 3px;
+            font-weight: 400;
         }
 
-        .card-stats {
+        .intro-stats dd {
+            margin-top: 8px;
+            font-size: 12.5px;
+            letter-spacing: 0.14em;
+            color: var(--muted);
+        }
+
+        /* ---------- 作品展示 (3×3 杂志拼贴) ---------- */
+        .portfolio {
+            padding: 104px 0 0;
+        }
+
+        .portfolio-head {
             display: flex;
-            flex-direction: column;
-            gap: 15px;
+            justify-content: space-between;
+            align-items: flex-end;
+            gap: 24px;
+            margin-bottom: 36px;
         }
 
-        .stat-item {
-            display: flex;
+        .portfolio-head .eyebrow { margin-bottom: 14px; }
+
+        .portfolio-title {
+            font-family: var(--font-serif);
+            font-size: clamp(28px, 3.2vw, 42px);
+            font-weight: 600;
+            letter-spacing: 0.08em;
+            color: var(--ink);
+            line-height: 1.2;
+        }
+
+        .text-link {
+            display: inline-flex;
             align-items: center;
-            gap: 10px;
-            color: var(--text-light);
-            font-size: 14px;
+            gap: 8px;
+            font-size: 13px;
+            letter-spacing: 0.16em;
+            color: var(--ink);
+            text-decoration: none;
+            padding-bottom: 8px;
+            border-bottom: 1px solid var(--line-strong);
+            white-space: nowrap;
+            transition: color 0.3s ease, border-color 0.3s ease, gap 0.3s ease;
         }
 
-        /* ========== 作品展示区 ========== */
-        .portfolio-section {
-            margin: 80px 0;
+        .text-link:hover {
+            color: var(--accent-dark);
+            border-color: var(--accent);
+            gap: 14px;
         }
 
-        /* 区块标题 */
-        .section-heading {
-            text-align: center;
-            margin-bottom: 50px;
-            position: relative;
-        }
-
-        .section-heading h2 {
-            font-size: 32px;
-            font-weight: 700;
-            color: var(--text-dark);
-            margin-bottom: 12px;
-            letter-spacing: 2px;
-            position: relative;
-            display: inline-block;
-        }
-
-        /* 标题两边的装饰线 */
-        .section-heading h2::before,
-        .section-heading h2::after {
-            content: '';
-            position: absolute;
-            top: 50%;
-            width: 50px;
-            height: 1px;
-            background: linear-gradient(to right, transparent, var(--primary));
-        }
-        .section-heading h2::before { right: 100%; margin-right: 20px; }
-        .section-heading h2::after  { left: 100%;  margin-left: 20px;  background: linear-gradient(to left, transparent, var(--primary)); }
-
-        .section-heading .subtitle {
-            color: var(--text-light);
-            font-size: 15px;
-            letter-spacing: 4px;
-            font-weight: 300;
-        }
-
-        /* 非对称网格:1 大 + 5 小 */
-        .image-grid {
+        .gallery-grid {
             display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            grid-auto-rows: 220px;
-            gap: 18px;
-            margin-bottom: 40px;
-        }
-
-        /* 大图(featured):跨 2 列 2 行 */
-        .case-card.featured {
-            grid-column: span 2;
-            grid-row: span 2;
+            grid-template-columns: repeat(3, 1fr);
+            grid-auto-rows: 230px;
+            gap: 14px;
         }
 
         .case-card {
             position: relative;
             overflow: hidden;
-            border-radius: var(--radius);
-            cursor: pointer;
-            box-shadow: var(--shadow);
-            transition: var(--transition);
-            background: var(--gray-200);
+            border-radius: 3px;
+            cursor: zoom-in;
+            background: #e4dfd6;
         }
 
-        .case-card:hover {
-            transform: translateY(-6px);
-            box-shadow: var(--shadow-hover);
+        .case-card.featured {
+            grid-column: span 2;
+            grid-row: span 2;
         }
 
         .case-img {
             width: 100%;
             height: 100%;
             object-fit: cover;
-            transition: transform 0.6s ease;
             display: block;
+            transition: transform 1.1s cubic-bezier(0.2, 0.6, 0.2, 1);
         }
 
         .case-card:hover .case-img {
-            transform: scale(1.08);
+            transform: scale(1.055);
         }
 
-        /* 悬浮信息层 */
         .case-overlay {
             position: absolute;
             inset: 0;
-            background: linear-gradient(to top,
-                rgba(0, 0, 0, 0.85) 0%,
-                rgba(0, 0, 0, 0.4) 40%,
-                rgba(0, 0, 0, 0) 70%);
             display: flex;
             flex-direction: column;
             justify-content: flex-end;
-            padding: 20px;
+            padding: 24px;
+            color: #fff;
+            background: linear-gradient(to top,
+                rgba(10, 10, 9, 0.76) 0%,
+                rgba(10, 10, 9, 0.28) 42%,
+                rgba(10, 10, 9, 0) 72%);
             opacity: 0;
-            transition: opacity 0.35s ease;
-            color: var(--white);
+            transition: opacity 0.45s ease;
         }
 
         .case-card:hover .case-overlay {
             opacity: 1;
         }
 
-        .case-overlay .category {
-            display: inline-block;
-            align-self: flex-start;
-            padding: 4px 12px;
-            background: var(--primary);
-            color: var(--white);
-            font-size: 12px;
-            border-radius: 20px;
-            margin-bottom: 8px;
-            letter-spacing: 1px;
-            transform: translateY(10px);
-            transition: transform 0.35s ease;
+        .case-overlay .category,
+        .case-overlay .title,
+        .case-overlay .meta {
+            opacity: 0;
+            transform: translateY(12px);
+            transition: opacity 0.5s ease, transform 0.5s cubic-bezier(0.22, 0.61, 0.36, 1);
         }
 
-        .case-card:hover .case-overlay .category {
+        .case-card:hover .case-overlay .category,
+        .case-card:hover .case-overlay .title,
+        .case-card:hover .case-overlay .meta {
+            opacity: 1;
             transform: translateY(0);
+        }
+
+        .case-card:hover .case-overlay .title { transition-delay: 0.06s; }
+        .case-card:hover .case-overlay .meta  { transition-delay: 0.12s; }
+
+        .case-overlay .category {
+            font-size: 10.5px;
+            letter-spacing: 0.26em;
+            color: var(--accent-soft);
+            margin-bottom: 8px;
         }
 
         .case-overlay .title {
-            font-size: 16px;
+            font-family: var(--font-serif);
+            font-size: 21px;
             font-weight: 600;
-            margin-bottom: 4px;
-            transform: translateY(10px);
-            transition: transform 0.4s ease 0.05s;
+            letter-spacing: 0.08em;
+            margin-bottom: 6px;
+            color: #fff;
         }
 
         .case-card.featured .case-overlay .title {
-            font-size: 22px;
-        }
-
-        .case-card:hover .case-overlay .title {
-            transform: translateY(0);
+            font-size: 30px;
         }
 
         .case-overlay .meta {
             font-size: 12px;
-            opacity: 0.85;
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            transform: translateY(10px);
-            transition: transform 0.4s ease 0.1s;
+            letter-spacing: 0.08em;
+            color: rgba(255, 255, 255, 0.72);
         }
 
-        .case-card:hover .case-overlay .meta {
-            transform: translateY(0);
-        }
-
-        /* 查看全部按钮 */
-        .view-all-wrap {
+        /* ---------- 摄影手记 (墨色引言带) ---------- */
+        .quote-band {
+            margin-top: 112px;
+            padding: 108px 0 116px;
+            background: var(--ink);
+            color: var(--paper-text);
             text-align: center;
-            margin-top: 10px;
+            position: relative;
+            overflow: hidden;
         }
 
-        .view-all-btn {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            padding: 12px 32px;
-            background: transparent;
-            color: var(--primary);
-            border: 2px solid var(--primary);
-            border-radius: 30px;
-            font-size: 14px;
+        .quote-band::before {
+            content: '“';
+            position: absolute;
+            top: 26px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: 220px;
+            line-height: 1;
+            color: rgba(216, 185, 146, 0.1);
+            pointer-events: none;
+            user-select: none;
+        }
+
+        .quote-band .container {
+            position: relative;
+            max-width: 900px;
+        }
+
+        .quote-band h3 {
+            font-family: var(--font-serif);
+            font-size: clamp(20px, 2vw, 26px);
             font-weight: 500;
-            text-decoration: none;
-            letter-spacing: 2px;
-            transition: var(--transition);
+            letter-spacing: 0.16em;
+            color: var(--accent-soft);
+            margin-bottom: 30px;
         }
 
-        .view-all-btn:hover {
-            background: var(--primary);
-            color: var(--white);
-            transform: translateY(-2px);
-            box-shadow: 0 6px 16px rgba(74, 144, 226, 0.35);
+        .quote-text {
+            font-family: var(--font-serif);
+            font-size: clamp(16px, 1.55vw, 20px);
+            line-height: 2.1;
+            letter-spacing: 0.05em;
+            color: rgba(245, 242, 236, 0.86);
+            margin-bottom: 34px;
         }
 
-        .view-all-btn .arrow {
-            transition: transform 0.3s ease;
+        .quote-sign {
+            display: inline-block;
+            font-size: 13px;
+            letter-spacing: 0.24em;
+            color: var(--accent-soft);
+            padding-top: 26px;
+            border-top: 1px solid var(--line-light);
         }
 
-        .view-all-btn:hover .arrow {
-            transform: translateX(4px);
+        /* ---------- 响应式 ---------- */
+        @media (max-width: 1024px) {
+            .intro-grid { gap: 44px; }
+            .gallery-grid { grid-auto-rows: 200px; }
         }
 
-        /* 页脚 / 回到顶部 / 图片预览模态框 样式已抽离到 css/ */
-        /*   页脚 → css/页脚.css    图片预览 → css/image-zoom.css */
-
-        /* ==================== 摄影故事模块 - 调整间距后的样式 ==================== */
-        .photo-story {
-            max-width: 800px;
-            margin: 40px auto; /* 【关键修改】增加上下间距，从默认20px改为40px */
-            padding: 25px 30px;
-            background: rgba(248, 249, 250, 0.9);
-            border-left: 4px solid var(--primary);
-            border-radius: var(--radius);
-            line-height: 1.8;
-            box-shadow: var(--shadow); /* 【新增】添加阴影增强层次 */
-        }
-        
-        .photo-story h3 {
-            margin-top: 0;
-            margin-bottom: 15px;
-            color: var(--text-dark);
-            font-weight: 500;
-            font-size: 20px;
-        }
-        
-        .photo-story p {
-            color: var(--text-light);
-            font-size: 16px;
-            margin-bottom: 0;
-        }
-        
-        .photo-story span {
-            color: var(--primary);
-            font-weight: 600;
-            display: block;
-            margin-top: 10px;
+        /* 窗口较窄时, 左右箭头挪到右上角计数器下方:
+           原先垂直居中的箭头在 769~1400px 宽度下会压到主标题和引导小字 */
+        @media (max-width: 1400px) {
+            .hero-arrow {
+                top: 178px;
+                transform: none;
+                width: 42px;
+                height: 42px;
+            }
+            .hero-arrow svg {
+                width: 16px;
+                height: 16px;
+            }
+            .prev-control {
+                left: auto;
+                right: calc(max(32px, calc((100% - 1240px) / 2 + 32px)) + 52px);
+            }
+            .next-control {
+                right: max(32px, calc((100% - 1240px) / 2 + 32px));
+            }
         }
 
-        /* ==================== 响应式设计 - 移动端优化 ==================== */
         @media (max-width: 768px) {
-            .container {
-                padding: 0 15px;
+            .hero-slider {
+                /* 手机端以宽度为主控制高度, 保留更完整的画面构图 */
+                height: min(clamp(460px, 78vh, 620px), max(460px, 118vw));
             }
-
-            .header .container {
-                flex-wrap: wrap;
-                padding: 10px 15px;
+            .slider-shade {
+                background:
+                    linear-gradient(180deg, rgba(10, 10, 9, 0.55) 0%, rgba(10, 10, 9, 0.1) 30%, rgba(10, 10, 9, 0.3) 55%, rgba(10, 10, 9, 0.82) 100%);
             }
-
-            .logo {
-                font-size: 20px;
+            .hero-inner {
+                bottom: 150px;
+                padding: 0 20px;
             }
-
-            .menu-toggle {
-                display: block;
-                margin-left: auto;
-                font-size: 22px;
+            .hero-eyebrow {
+                font-size: 10px;
+                letter-spacing: 0.28em;
+                margin-bottom: 16px;
             }
-
-            .nav {
-                display: none;
-                position: absolute;
-                top: 100%;
-                left: 0;
-                width: 100%;
-                background: var(--white);
-                flex-direction: column;
-                padding: 15px;
-                box-shadow: var(--shadow);
-                z-index: 100;
-            }
-
-            .nav.active {
-                display: flex;
-            }
-
-            .nav-item {
-                padding: 12px 15px;
-                border-bottom: 1px solid var(--gray-100);
-            }
-
-            .nav-item:last-child {
-                border-bottom: none;
-            }
-
-            .header-right {
-                display: none;
-            }
-
-            /* ===== 轮播图移动端 ===== */
-            /* 移动端保持 16:9,只调整圆角和高度上限 */
-            .fullscreen-slider {
-                width: min(100%, calc(75vh * 16 / 9));
-                aspect-ratio: 16 / 9;
-                border-radius: 6px;
-            }
-
-            .slider-title {
-                top: 2.5cqi;
-            }
-            .slider-title h1 { letter-spacing: 3px; }
-            .slider-title p  { letter-spacing: 2px; }
-            .slider-title .divider { width: 4cqi; height: 0.3cqi; }
-
-            .slider-counter {
-                top: 2.5cqi;
-                right: 2.5cqi;
-            }
-
-            .slider-text {
-                bottom: 7cqi;
-                padding: 0 2cqi;
-            }
-            .slider-text .caption { letter-spacing: 1px; }
-
-            /* 控件、指示点尺寸由 cqi 自动管理,这里不需覆盖 */
-
-            /* ===== 摄影故事模块移动端 - 引言卡片风格 ===== */
-            .photo-story {
-                /* 加宽内边距,留出更多呼吸空间 */
-                padding: 24px 22px 22px;
-                margin: 30px 16px;     /* 左右各留 16px,卡片化 */
-                /* 左边框加粗 + 渐变,提升视觉重量 */
-                border-left: 5px solid var(--primary);
-                border-radius: 12px;
-                background: linear-gradient(135deg, #ffffff 0%, #f6f9fc 100%);
-                box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
-                position: relative;
-            }
-
-            /* 右上角加引号装饰 */
-            .photo-story::before {
-                content: '"';
-                position: absolute;
-                top: -10px;
-                right: 18px;
-                font-size: 64px;
-                line-height: 1;
-                color: var(--primary);
-                opacity: 0.18;
-                font-family: Georgia, serif;
-            }
-
-            .photo-story h3 {
-                font-size: 17px;
-                font-weight: 600;
+            .hero-eyebrow::before { width: 24px; }
+            .hero-title {
+                font-size: 36px;
+                letter-spacing: 0.06em;
                 margin-bottom: 12px;
-                color: var(--text-dark);
-                /* 标题加 icon 装饰,营造"题记"感 */
-                display: flex;
-                align-items: center;
-                gap: 6px;
             }
-
-            .photo-story p {
-                font-size: 14px;
-                line-height: 1.75;    /* 行高加大,长文更好读 */
-                color: #555;
-                margin-bottom: 0;
-            }
-
-            .photo-story span {
-                margin-top: 14px;
-                font-size: 14px;
-                font-weight: 600;
-                color: var(--primary);
-                padding-top: 12px;
-                border-top: 1px dashed rgba(74, 144, 226, 0.2);
-                display: block;
-            }
-
-            /* ===== 个人名片移动端 - 紧凑社交卡片风格 ===== */
-            main {
-                padding: 30px 0;
-            }
-
-            .card-container {
-                /* 居中堆叠,各元素紧凑排列 */
-                flex-direction: column;
-                text-align: center;
-                padding: 22px 20px 18px;     /* 上下内边距大幅压缩 */
-                margin-bottom: 32px;
-                gap: 10px;                   /* 元素间距从 16 缩到 10 */
-                background: linear-gradient(180deg, #ffffff 0%, #fafbfd 100%);
-                border: 1px solid rgba(74, 144, 226, 0.08);
-                position: relative;
-                overflow: hidden;
-            }
-
-            /* 顶部装饰条:细线即可 */
-            .card-container::before {
-                content: '';
-                position: absolute;
-                top: 0; left: 0; right: 0;
-                height: 2px;
-                background: linear-gradient(90deg, var(--primary), #6ab0ff);
-            }
-
-            .card-avatar {
-                position: relative;
-                margin-bottom: 0;
-            }
-
-            .card-avatar img {
-                width: 80px;                /* 头像从 96 缩到 80 */
-                height: 80px;
-                border-width: 3px;
-                box-shadow: 0 3px 10px rgba(74, 144, 226, 0.18);
-            }
-
-            .card-info h2 {
-                font-size: 20px;            /* 姓名从 22 缩到 20 */
-                margin-bottom: 4px;
-            }
-
-            .card-tag {
-                font-size: 12.5px;
-                margin-bottom: 4px;
-                color: var(--primary);
-                font-weight: 500;
-            }
-
-            .card-style {
-                font-size: 12px;
-                color: var(--text-light);
-                margin-bottom: 0;
-            }
-
-            /* 数据栏:紧凑横排,缩小上下间距 */
-            .card-stats {
-                margin-top: 4px;
-                padding-top: 10px;          /* 虚线上方留白减少 */
-                border-top: 1px dashed rgba(0,0,0,0.08);
-                flex-direction: row;
-                justify-content: center;
-                gap: 18px;
-                flex-wrap: nowrap;
-            }
-
-            .stat-item {
-                font-size: 12px;
-                gap: 5px;
-            }
-
-            .card-stats {
-                flex-direction: row;
-                justify-content: center;
-                flex-wrap: wrap;
-                gap: 20px;
-                margin-top: 15px;
-            }
-
-            .stat-item {
+            .hero-sub {
                 font-size: 13px;
+                letter-spacing: 0.16em;
+                margin-bottom: 26px;
             }
-
-            /* ===== 作品展示区移动端 ===== */
-            .portfolio-section { margin: 50px 0; }
-            .section-heading { margin-bottom: 30px; }
-            .section-heading h2 { font-size: 24px; letter-spacing: 1px; }
-            .section-heading h2::before,
-            .section-heading h2::after { width: 30px; }
-            .section-heading h2::before { margin-right: 12px; }
-            .section-heading h2::after  { margin-left: 12px; }
-            .section-heading .subtitle { font-size: 12px; letter-spacing: 2px; }
-
-            .image-grid {
-                grid-template-columns: repeat(2, 1fr);
-                grid-auto-rows: 160px;
-                gap: 12px;
+            .hero-actions a {
+                padding: 12px 22px;
+                font-size: 12.5px;
             }
-            .case-card.featured {
-                grid-column: span 2;
-                grid-row: span 2;
-            }
-            .case-overlay { padding: 14px; }
-            .case-overlay .title { font-size: 14px !important; }
-            .case-overlay .meta  { font-size: 11px; }
-            .view-all-btn { padding: 10px 24px; font-size: 13px; }
-
-            /* 页脚 / 回到顶部 移动端样式已抽离到 css/页脚.css */
-
-            /* 联系方式那条稍突出(首页专属) */
-            .copyright.contact {
-                opacity: 0.85;
-                color: rgba(255,255,255,0.9);
-                margin: 8px 0;
-            }
-            .copyright.contact a {
-                color: #6ab0ff;
-                text-decoration: none;
-            }
-        }
-
-        /* 针对更小屏幕的优化 */
-        @media (max-width: 480px) {
-            .image-grid {
-                grid-template-columns: 1fr 1fr;
-                grid-auto-rows: 140px;
-                gap: 10px;
-            }
-            .case-card.featured {
-                grid-column: span 2;
-                grid-row: span 2;
-            }
-
-            .slider-title h1 {
-                font-size: 18px;
-            }
-
-            .slider-title p {
-                font-size: 12px;
-            }
-
-            .card-stats {
-                gap: 15px;
-            }
-
-            .stat-item {
-                font-size: 12px;
-            }
-
-            .filter-container {
+            .slider-caption {
+                left: 20px;
+                right: 20px;
+                bottom: 58px;
+                flex-direction: column;
+                align-items: flex-start;
                 gap: 8px;
             }
-
-            .filter-btn {
-                padding: 8px 14px;
-                font-size: 12px;
+            .slider-caption .badge { font-size: 10px; padding: 4px 11px; }
+            .slider-caption .caption { font-size: 14px; letter-spacing: 0.08em; white-space: normal; }
+            .hero-counter {
+                top: 86px;
+                right: 20px;
             }
-            
-            /* 摄影故事模块在小屏幕上保持合适间距 */
-            .photo-story {
-                padding: 18px 15px;
-                margin: 25px auto; /* 【关键修改】小屏幕间距25px */
+            .hero-counter .current { font-size: 34px; }
+            .hero-arrow { display: none; }
+            .slider-dots {
+                left: 20px;
+                right: auto;
+                bottom: 28px;
+            }
+            .slider-dot { width: 26px; }
+
+            .intro { padding: 64px 0 8px; }
+            .intro-grid {
+                grid-template-columns: 1fr;
+                gap: 30px;
+            }
+            .intro-title { font-size: 30px; }
+            .intro-stats > div { padding-left: 18px; }
+            .intro-stats dt { font-size: 32px; }
+
+            .portfolio { padding-top: 64px; }
+            .portfolio-head {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 16px;
+                margin-bottom: 26px;
+            }
+            .gallery-grid {
+                grid-template-columns: repeat(2, 1fr);
+                grid-auto-rows: 148px;
+                gap: 10px;
+            }
+            .gallery-grid .case-card:last-child {
+                grid-column: span 2;
+                grid-row: span 1;
+            }
+            .case-card.featured .case-overlay .title { font-size: 21px; }
+            .case-overlay .title { font-size: 16px; }
+            .case-overlay { padding: 16px; }
+
+            .quote-band {
+                margin-top: 64px;
+                padding: 72px 0 80px;
+            }
+            .quote-band::before { font-size: 150px; top: 10px; }
+            .quote-band h3 { letter-spacing: 0.1em; margin-bottom: 22px; }
+            .quote-text { line-height: 1.95; }
+            .quote-sign { letter-spacing: 0.14em; font-size: 12px; }
+        }
+
+        /* 触屏设备: 作品浮层常显 */
+        @media (hover: none) {
+            .case-overlay {
+                opacity: 1;
+                background: linear-gradient(to top,
+                    rgba(10, 10, 9, 0.7) 0%,
+                    rgba(10, 10, 9, 0.18) 42%,
+                    rgba(10, 10, 9, 0) 66%);
+                padding: 16px;
+            }
+            .case-overlay .category,
+            .case-overlay .title,
+            .case-overlay .meta {
+                opacity: 1;
+                transform: none;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .hero-inner > *,
+            .slider-item img,
+            .slider-dot.active::after {
+                animation: none !important;
+                transition: none !important;
             }
         }
     </style>
 </head>
 <body>
-    <!-- 加载动画 -->
-    <div class="loading-container">
-        <div class="loading-spinner"></div>
-    </div>
-
-    <!-- 导航栏 -->
-    <header class="header clear-fix">
+    <!-- 导航栏 (透明叠加在 Hero 上, 滚动后自动变纸色) -->
+    <header class="header header-overlay">
         <div class="container">
             <h1 class="logo">倾城的个人博客</h1>
             <button class="menu-toggle" aria-label="菜单切换">☰</button>
@@ -929,255 +797,287 @@
             </div>
         </div>
     </header>
-    
-    <!-- 轮播图 -->
-    <div class="fullscreen-slider">
-        <div class="slider-wrapper">
-            <div class="slider-item active">
-                <img src="./src/IMG_20240404_203935.jpg" alt="重庆洪崖洞">
-                <div class="slider-text">
-                    <span class="badge">2022 · 夏 · 重庆奉节</span>
-                    <p class="caption">奉节街衢 · 车喧烟火浓</p>
-                </div>
+
+    <!-- Hero 轮播 -->
+    <section class="hero-slider" aria-label="精选摄影作品轮播">
+        <div class="slider-item active">
+            <img src="./src/IMG_20240404_203935.jpg" alt="重庆奉节街景">
+            <div class="slider-shade"></div>
+            <div class="slider-caption">
+                <span class="badge">2022 · 夏 · 重庆奉节</span>
+                <p class="caption">奉节街衢 · 车喧烟火浓</p>
             </div>
-            <div class="slider-item">
-                <img src="./src/IMG_4306.jpg" alt="大理花海">
-                <div class="slider-text">
-                    <span class="badge">2025 · 秋 · 重庆夜景</span>
-                    <p class="caption">风里都是温柔的形状</p>
-                </div>
+        </div>
+        <div class="slider-item">
+            <img src="./src/IMG_4306.jpg" alt="重庆夜景">
+            <div class="slider-shade"></div>
+            <div class="slider-caption">
+                <span class="badge">2025 · 秋 · 重庆夜景</span>
+                <p class="caption">风里都是温柔的形状</p>
             </div>
-            <div class="slider-item">
-                <img src="./src/mmexport1762664846168.jpg" alt="上海街拍">
-                <div class="slider-text">
-                    <span class="badge">2024 · 夏 · 广州东莞</span>
-                    <p class="caption">橙花缀冬</p>
-                </div>
+        </div>
+        <div class="slider-item">
+            <img src="./src/mmexport1762664846168.jpg" alt="广州东莞街拍">
+            <div class="slider-shade"></div>
+            <div class="slider-caption">
+                <span class="badge">2024 · 夏 · 广州东莞</span>
+                <p class="caption">橙花缀冬</p>
             </div>
-            <div class="slider-item">
-                <img src="./src/ima/6.jpg" alt="重庆洪崖洞">
-                <div class="slider-text">
-                    <span class="badge">2025 · 夏 · 重庆洪崖洞</span>
-                    <p class="caption">人间烟火最抚人心</p>
-                </div>
+        </div>
+        <div class="slider-item">
+            <img src="./src/ima/6.jpg" alt="重庆洪崖洞夜景">
+            <div class="slider-shade"></div>
+            <div class="slider-caption">
+                <span class="badge">2025 · 夏 · 重庆洪崖洞</span>
+                <p class="caption">人间烟火最抚人心</p>
             </div>
-            <div class="slider-item">
-                <img src="./src/IMG20240426093510.jpg" alt="重庆奉节">
-                <div class="slider-text">
-                    <span class="badge">2022 · 夏 · 重庆奉节</span>
-                    <p class="caption">人间烟火</p>
-                </div>
+        </div>
+        <div class="slider-item">
+            <img src="./src/IMG20240426093510.jpg" alt="重庆奉节街头">
+            <div class="slider-shade"></div>
+            <div class="slider-caption">
+                <span class="badge">2022 · 夏 · 重庆奉节</span>
+                <p class="caption">人间烟火</p>
             </div>
-            <div class="slider-overlay"></div>
         </div>
 
-        <div class="slider-title">
-            <h1>倾诚的镜头日记</h1>
-            <div class="divider"></div>
-            <p>用快门，藏住生活里的光</p>
+        <div class="hero-inner">
+            <p class="hero-eyebrow">Qingcheng · Photography</p>
+            <h1 class="hero-title">倾诚的镜头日记</h1>
+            <p class="hero-sub">用快门，藏住生活里的光。</p>
+            <div class="hero-actions">
+                <a href="./作品集.html" class="btn-solid">浏览作品集 <span>→</span></a>
+                <a href="./约拍.html" class="btn-ghost">约拍须知</a>
+            </div>
         </div>
 
-        <div class="slider-counter">
+        <div class="hero-counter">
             <span class="current">01</span>
-            <span class="separator">/</span>
+            <span class="sep">/</span>
             <span class="total">05</span>
         </div>
 
-        <button class="slider-control prev-control" aria-label="上一张">
+        <button class="hero-arrow prev-control" aria-label="上一张">
             <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"></polyline></svg>
         </button>
-        <button class="slider-control next-control" aria-label="下一张">
+        <button class="hero-arrow next-control" aria-label="下一张">
             <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>
         </button>
         <div class="slider-dots"></div>
-    </div>
-    
-    <!-- 主体内容 -->
+    </section>
+
     <main>
-        <div class="container">
-            <!-- 个人名片 -->
-            <div class="card-container">
-                <div class="card-avatar">
-                    <img src="./src/ima/微信图片_20250925132121_39_337.jpg" alt="倾诚头像">
+        <!-- 关于摄影师 -->
+        <section class="intro">
+            <div class="container intro-grid">
+                <div>
+                    <p class="eyebrow">About · 关于摄影师</p>
+                    <h2 class="intro-title">留不住的时光，<br>交给镜头<span class="dot">。</span></h2>
                 </div>
-                <div class="card-info">
-                    <h2>倾诚</h2>
-                    <p class="card-tag">自由摄影师 | 偏爱光影与人间烟火</p>
-                    <p class="card-style">擅长风格：城市风光 / 人像约拍 / 胶片纪实</p>
-                </div>
-                <div class="card-stats">
-                    <div class="stat-item">
-                        <span>📷</span>
-                        <span>拍摄经验：3 年</span>
+                <div>
+                    <div class="intro-person">
+                        <img class="intro-avatar" src="./src/ima/微信图片_20250925132121_39_337.jpg" alt="倾诚头像">
+                        <div>
+                            <p class="intro-name">倾诚</p>
+                            <p class="intro-role">自由摄影师 · 偏爱光影与人间烟火</p>
+                        </div>
                     </div>
-                    <div class="stat-item">
-                        <span>🎞️</span>
-                        <span>已拍作品：100+ 组</span>
-                    </div>
+                    <p class="intro-text">
+                        擅长风格：城市风光 / 人像约拍 / 胶片纪实。现居重庆，持续用影像记录街头、校园与日常里的微光。
+                    </p>
+                    <dl class="intro-stats">
+                        <div>
+                            <dt>3<span>年</span></dt>
+                            <dd>拍摄经验</dd>
+                        </div>
+                        <div>
+                            <dt>100<span>+</span></dt>
+                            <dd>组已拍作品</dd>
+                        </div>
+                        <div>
+                            <dt>10<span>+</span></dt>
+                            <dd>位合作模特</dd>
+                        </div>
+                    </dl>
                 </div>
             </div>
-            
-            <!-- 作品展示 -->
-            <section class="portfolio-section">
-                <div class="section-heading">
-                    <h2>作品展示</h2>
-                    <p class="subtitle">PORTFOLIO · 镜头下的故事</p>
+        </section>
+
+        <!-- 作品展示 -->
+        <section class="portfolio">
+            <div class="container">
+                <div class="portfolio-head">
+                    <div>
+                        <p class="eyebrow">Selected Works</p>
+                        <h2 class="portfolio-title">作品展示</h2>
+                    </div>
+                    <a href="./作品集.html" class="text-link">查看全部作品 <span>→</span></a>
                 </div>
 
-                <div class="image-grid">
+                <div class="gallery-grid">
                     <div class="case-card featured" data-category="street">
                         <img src="src/IMG20240426093510.jpg" alt="城市街头" class="case-img">
                         <div class="case-overlay">
-                            <span class="category">街拍</span>
+                            <span class="category">街拍 · STREET</span>
                             <h3 class="title">城市街头</h3>
-                            <p class="meta">📷 Sony A7M4 · 35mm</p>
+                            <p class="meta">Sony A7M4 · 35mm</p>
                         </div>
                     </div>
 
                     <div class="case-card" data-category="portrait">
                         <img src="src/ima/4.jpg" alt="城市印象" class="case-img">
                         <div class="case-overlay">
-                            <span class="category">人像</span>
+                            <span class="category">人像 · PORTRAIT</span>
                             <h3 class="title">城市印象</h3>
-                            <p class="meta">📷 50mm f/1.8</p>
+                            <p class="meta">50mm f/1.8</p>
                         </div>
                     </div>
 
                     <div class="case-card" data-category="film">
                         <img src="src/ima/5.jpg" alt="街头风光" class="case-img">
                         <div class="case-overlay">
-                            <span class="category">胶片</span>
+                            <span class="category">胶片 · FILM</span>
                             <h3 class="title">街头风光</h3>
-                            <p class="meta">🎞️ Kodak Portra 400</p>
+                            <p class="meta">Kodak Portra 400</p>
                         </div>
                     </div>
 
                     <div class="case-card" data-category="city">
                         <img src="src/ima/6.jpg" alt="3D城市" class="case-img">
                         <div class="case-overlay">
-                            <span class="category">城市</span>
+                            <span class="category">城市 · CITY</span>
                             <h3 class="title">3D 城市</h3>
-                            <p class="meta">📷 24mm</p>
+                            <p class="meta">24mm</p>
                         </div>
                     </div>
 
                     <div class="case-card" data-category="nature">
                         <img src="src/ima/7.jpg" alt="自然记录" class="case-img">
                         <div class="case-overlay">
-                            <span class="category">自然</span>
+                            <span class="category">自然 · NATURE</span>
                             <h3 class="title">自然记录</h3>
-                            <p class="meta">📷 70-200mm</p>
+                            <p class="meta">70-200mm</p>
                         </div>
                     </div>
 
                     <div class="case-card" data-category="portrait">
                         <img src="src/ima/8.jpg" alt="人像写真" class="case-img">
                         <div class="case-overlay">
-                            <span class="category">人像</span>
+                            <span class="category">人像 · PORTRAIT</span>
                             <h3 class="title">人像写真</h3>
-                            <p class="meta">📷 85mm f/1.4</p>
+                            <p class="meta">85mm f/1.4</p>
                         </div>
                     </div>
                 </div>
+            </div>
+        </section>
 
-                <div class="view-all-wrap">
-                    <a href="./作品集.html" class="view-all-btn">
-                        查看更多作品 <span class="arrow">→</span>
-                    </a>
-                </div>
-            </section>
-        </div>
-    
-    
-    <!-- 摄影故事小模块 -->
-    <div class="photo-story">
-        <h3>「为什么按下快门？」</h3>
-        <p>
-            留不住的太多啦 —— 走过的路、碰过的小生命、一起吃的饭、遇见过的人，我想让照片替我记住 “它们来过”。可后来懂了：照片能存画面，存不住时光。季节会换，人只和想念的人常伴。
-            <span>摄影不是记录风景，而是留住某一刻的心跳。</span>
-        </p>
-    </div>
-</main>
+        <!-- 摄影手记 -->
+        <section class="quote-band">
+            <div class="container">
+                <h3>「为什么按下快门？」</h3>
+                <p class="quote-text">
+                    留不住的太多啦 —— 走过的路、碰过的小生命、一起吃的饭、遇见过的人，我想让照片替我记住“它们来过”。可后来懂了：照片能存画面，存不住时光。季节会换，人只和想念的人常伴。
+                </p>
+                <p class="quote-sign">摄影不是记录风景，而是留住某一刻的心跳。</p>
+            </div>
+        </section>
+    </main>
+
     <!-- 页脚 -->
     <footer class="footer">
         <div class="container">
-            <h3>倾城的个人网站</h3>
-            <p class="footer-desc">用镜头捕捉生活中的美好瞬间，记录时光的痕迹</p>
-            <div class="divider"></div>
-            <p class="copyright contact">
-                <span>📬</span>
-                <a href="mailto:2196353107@qq.com">2196353107@qq.com</a>
-                <span style="margin: 0 6px; opacity: 0.4">|</span>
-                <span>约拍请私信</span>
-            </p>
-            <p class="copyright">© 2025 倾城的个人网站 · 自由摄影师作品展示</p>
-            <p class="copyright">本网站作品均为原创 · 未经授权禁止商用转载</p>
+            <div class="footer-top">
+                <div class="footer-brand">
+                    <p class="footer-logo">倾诚<span>QINGCHENG · PHOTOGRAPHY</span></p>
+                    <p class="footer-desc">用镜头捕捉生活中的美好瞬间，记录时光的痕迹。</p>
+                </div>
+                <div class="footer-cols">
+                    <div class="footer-col">
+                        <h4>导航</h4>
+                        <a href="./首页.html">首页</a>
+                        <a href="./列表.html">精选作品</a>
+                        <a href="./作品集.html">作品集</a>
+                        <a href="./约拍.html">约拍须知</a>
+                        <a href="./个人中心.html">个人中心</a>
+                    </div>
+                    <div class="footer-col">
+                        <h4>联系</h4>
+                        <a href="mailto:2196353107@qq.com">2196353107@qq.com</a>
+                        <span>微信 c2196353107</span>
+                        <span>重庆 · 主城区</span>
+                    </div>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>© 2026 倾城的个人网站 · 自由摄影师作品展示</p>
+                <p>本网站作品均为原创 · 未经授权禁止商用转载</p>
+            </div>
         </div>
     </footer>
-
-    <!-- 图片预览模态框由 JS/image-zoom.js 自动注入 -->
 
     <!-- 回到顶部按钮 -->
     <button class="back-to-top" aria-label="回到顶部">↑</button>
 
     <script>
-        // ==================== 全局初始化 ====================
-        window.addEventListener('DOMContentLoaded', function() {
-            setTimeout(() => document.body.classList.add('loaded'), 500);
-            
+        window.addEventListener('DOMContentLoaded', function () {
+            initHeaderScroll();
             initMobileMenu();
             initSlider();
-            initScrollEffects();
             initBackToTop();
-            initCounters();
-            initFilter();
-            initHeaderScroll();
         });
 
-        // 图片放大预览功能由 JS/image-zoom.js 自动接管(.case-card 会自动绑定)
-
-        // 导航栏滚动效果
+        // 导航栏滚动状态
         function initHeaderScroll() {
             const header = document.querySelector('.header');
-            window.addEventListener('scroll', () => {
-                header.classList.toggle('scrolled', window.scrollY > 50);
-            });
+            const onScroll = () => header.classList.toggle('scrolled', window.scrollY > 40);
+            window.addEventListener('scroll', onScroll, { passive: true });
+            onScroll();
         }
 
         // 移动端菜单
         function initMobileMenu() {
             const toggle = document.querySelector('.menu-toggle');
             const nav = document.querySelector('.nav');
-            
+
             toggle.addEventListener('click', () => {
-                nav.classList.toggle('active');
-                toggle.textContent = nav.classList.contains('active') ? '✕' : '☰';
-                toggle.setAttribute('aria-label', nav.classList.contains('active') ? '关闭菜单' : '打开菜单');
+                const open = nav.classList.toggle('active');
+                toggle.textContent = open ? '✕' : '☰';
+                toggle.setAttribute('aria-label', open ? '关闭菜单' : '打开菜单');
+            });
+
+            nav.addEventListener('click', (e) => {
+                if (e.target.classList.contains('nav-item')) {
+                    nav.classList.remove('active');
+                    toggle.textContent = '☰';
+                }
             });
         }
 
-        // 轮播图
+        // Hero 轮播
         function initSlider() {
             const items = document.querySelectorAll('.slider-item');
             const dotsContainer = document.querySelector('.slider-dots');
             const prevBtn = document.querySelector('.prev-control');
             const nextBtn = document.querySelector('.next-control');
-            const counterCurrent = document.querySelector('.slider-counter .current');
-            const counterTotal = document.querySelector('.slider-counter .total');
+            const counterCurrent = document.querySelector('.hero-counter .current');
+            const counterTotal = document.querySelector('.hero-counter .total');
+            const slider = document.querySelector('.hero-slider');
+            const total = items.length;
+            const DURATION = 6000;
             let currentIndex = 0;
             let interval;
 
-            const total = items.length;
             if (counterTotal) counterTotal.textContent = String(total).padStart(2, '0');
 
-            // 创建指示点
             items.forEach((_, i) => {
                 const dot = document.createElement('div');
-                dot.className = `slider-dot ${i === 0 ? 'active' : ''}`;
+                dot.className = 'slider-dot' + (i === 0 ? ' active' : '');
+                dot.setAttribute('role', 'button');
+                dot.setAttribute('aria-label', '第 ' + (i + 1) + ' 张');
                 dot.addEventListener('click', () => {
-                    clearInterval(interval);
                     goToSlide(i);
-                    startAutoSlide();
+                    restartAutoSlide();
                 });
                 dotsContainer.appendChild(dot);
             });
@@ -1188,10 +1088,10 @@
                 items.forEach((item, i) => {
                     item.classList.toggle('active', i === index);
                 });
-                // 重置所有 dots,再激活当前(让 CSS 动画重新跑)
-                dots.forEach((dot, i) => {
-                    dot.classList.toggle('active', i === index);
-                });
+                dots.forEach(dot => dot.classList.remove('active'));
+                // 强制重排, 让当前进度条动画重新开始
+                void dots[index].offsetWidth;
+                dots[index].classList.add('active');
                 if (counterCurrent) {
                     counterCurrent.textContent = String(index + 1).padStart(2, '0');
                 }
@@ -1207,116 +1107,43 @@
             }
 
             function startAutoSlide() {
-                interval = setInterval(nextSlide, 5000);
+                interval = setInterval(nextSlide, DURATION);
+            }
+
+            function restartAutoSlide() {
+                clearInterval(interval);
+                startAutoSlide();
             }
 
             prevBtn.addEventListener('click', () => {
-                clearInterval(interval);
                 goToSlide(currentIndex - 1);
-                startAutoSlide();
+                restartAutoSlide();
             });
 
             nextBtn.addEventListener('click', () => {
-                clearInterval(interval);
-                nextSlide();
-                startAutoSlide();
+                goToSlide(currentIndex + 1);
+                restartAutoSlide();
             });
 
-            const slider = document.querySelector('.fullscreen-slider');
             slider.addEventListener('mouseenter', () => clearInterval(interval));
             slider.addEventListener('mouseleave', startAutoSlide);
 
             startAutoSlide();
         }
 
-        // 滚动动画
-        function initScrollEffects() {
-            const observer = new IntersectionObserver((entries) => {
-                entries.forEach(entry => {
-                    if (entry.isIntersecting) {
-                        entry.target.classList.add('active');
-                    }
-                });
-            }, { threshold: 0.1 });
-
-            document.querySelectorAll('.scroll-reveal').forEach(el => {
-                el.style.opacity = '0';
-                el.style.transform = 'translateY(30px)';
-                el.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
-                observer.observe(el);
-            });
-
-            // 统计区域动画
-            const statsSection = document.querySelector('.stats-section');
-            if (statsSection) {
-                statsSection.addEventListener('transitionend', (e) => {
-                    if (e.target.classList.contains('active')) {
-                        initCounters();
-                    }
-                });
-            }
-        }
-
-        // 数字计数器
-        function initCounters() {
-            const counters = document.querySelectorAll('.counter');
-            let started = false;
-
-            const startCounting = () => {
-                if (started) return;
-                started = true;
-
-                counters.forEach(counter => {
-                    const target = +counter.getAttribute('data-target');
-                    const duration = 2000;
-                    const step = target / (duration / 16);
-                    let current = 0;
-
-                    const update = () => {
-                        current += step;
-                        if (current < target) {
-                            counter.textContent = Math.ceil(current);
-                            requestAnimationFrame(update);
-                        } else {
-                            counter.textContent = target;
-                        }
-                    };
-                    update();
-                });
-            };
-
-            const observer = new IntersectionObserver((entries) => {
-                entries.forEach(entry => {
-                    if (entry.isIntersecting) {
-                        startCounting();
-                        observer.disconnect();
-                    }
-                });
-            }, { threshold: 0.5 });
-
-            if (counters.length) {
-                observer.observe(counters[0].parentElement);
-            }
-        }
-
         // 回到顶部
         function initBackToTop() {
             const btn = document.querySelector('.back-to-top');
-            
             window.addEventListener('scroll', () => {
-                btn.classList.toggle('visible', window.scrollY > 300);
-            });
-
+                btn.classList.toggle('visible', window.scrollY > 400);
+            }, { passive: true });
             btn.addEventListener('click', () => {
                 window.scrollTo({ top: 0, behavior: 'smooth' });
             });
         }
-
-        // 图片预览(滚轮缩放 + 双指捏合 + 拖动平移)由 JS/image-zoom.js 提供
-
     </script>
 
-    <!-- 共享图片放大预览模块:支持 .case-card / .zoomable / [data-zoom] 自动绑定 -->
+    <!-- 共享图片放大预览模块: 支持 .case-card / .zoomable / [data-zoom] 自动绑定 -->
     <script src="./JS/image-zoom.js"></script>
 </body>
 </html>

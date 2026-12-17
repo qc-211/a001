@@ -1,5 +1,5 @@
 /* ============================================================
- *  全站基础样式 (reset + body + 容器 + main)
+ *  全站基础样式 (reset + body + 容器 + 通用小工具)
  *  - 依赖 variables.css
  *  - 加载顺序: variables.css → base.css
  * ============================================================ */
@@ -12,30 +12,77 @@
 
 html {
     scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
 }
 
 body {
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI",
-                 "PingFang SC", "Hiragino Sans GB",
-                 "Microsoft YaHei", sans-serif;
-    color: var(--text-dark);
-    background: var(--bg-gradient);
+    font-family: var(--font-sans);
+    color: var(--ink);
+    background: var(--paper);
     min-height: 100vh;
-    line-height: 1.6;
-    /* 防止横向滚动溢出 */
+    line-height: 1.7;
+    font-size: 15px;
     overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+}
+
+h1, h2, h3, h4 {
+    font-family: var(--font-serif);
+    font-weight: 600;
+    line-height: 1.3;
+    color: var(--ink);
+}
+
+a {
+    color: inherit;
+}
+
+img {
+    max-width: 100%;
+}
+
+ul, ol {
+    list-style: none;
+}
+
+::selection {
+    background: var(--ink);
+    color: var(--paper);
 }
 
 main {
     padding: 40px 0;
 }
 
-/* 通用容器:默认 max-width 1200,小页面可在自己的 <style> 中覆盖 */
+/* 通用容器 */
 .container {
     width: 100%;
-    max-width: 1200px;
+    max-width: 1240px;
     margin: 0 auto;
-    padding: 0 20px;
+    padding: 0 32px;
+}
+
+/* 小标签: ——— LABEL */
+.eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.32em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 20px;
+}
+
+.eyebrow::before {
+    content: '';
+    width: 28px;
+    height: 1px;
+    background: var(--accent);
+    flex-shrink: 0;
 }
 
 /* 点击反馈优化 (移动端) */
@@ -48,12 +95,27 @@ a {
     touch-action: manipulation;
 }
 
-/* 全局响应式:小屏容器收紧 */
+/* 滚动条 (桌面) */
+@media (min-width: 1025px) {
+    ::-webkit-scrollbar { width: 10px; }
+    ::-webkit-scrollbar-track { background: var(--paper-deep); }
+    ::-webkit-scrollbar-thumb {
+        background: #c9c2b6;
+        border-radius: 10px;
+        border: 2px solid var(--paper-deep);
+    }
+    ::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+}
+
+/* 全局响应式: 小屏容器收紧 */
 @media (max-width: 768px) {
     .container {
-        padding: 0 15px;
+        padding: 0 20px;
     }
     main {
-        padding: 20px 0 40px;
+        padding: 24px 0 48px;
+    }
+    .eyebrow {
+        margin-bottom: 16px;
     }
 }

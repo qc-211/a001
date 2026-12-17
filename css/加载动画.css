@@ -1,6 +1,6 @@
 /* ============================================================
- *  加载动画 (全站共享)
- *  - 依赖 variables.css 提供的 --primary / --gray-100
+ *  加载动画 (保留备用)
+ *  - 依赖 variables.css 提供的 --accent / --paper / --line
  *  - 通过给 body 加 .loaded 类来触发动画消失
  *    例: setTimeout(() => document.body.classList.add('loaded'), 300);
  * ============================================================ */
@@ -8,7 +8,7 @@
 .loading-container {
     position: fixed;
     inset: 0;
-    background: var(--white);
+    background: var(--paper);
     display: flex;
     justify-content: center;
     align-items: center;
@@ -23,18 +23,19 @@ body.loaded .loading-container {
 }
 
 .loading-spinner {
-    width: 40px;
-    height: 40px;
-    border: 4px solid var(--gray-100);
-    border-top-color: var(--primary);
+    width: 36px;
+    height: 36px;
+    border: 1px solid var(--line);
+    border-top-color: var(--accent);
     border-radius: 50%;
     animation: spin 1s linear infinite;
 }
 
 .loading-text {
     margin-top: 20px;
-    color: var(--primary);
-    font-size: 16px;
+    color: var(--muted);
+    font-size: 14px;
+    letter-spacing: 0.2em;
     text-align: center;
 }
 

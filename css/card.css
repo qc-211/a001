@@ -1,71 +1,94 @@
 /* ============================================================
- *  通用卡片样式
- *  - 个人中心 (.profile-card / .content-card)
- *  - 约拍     (.content-card)
- *  - 列表     (.work-card)
+ *  通用内容卡片 (供旧页面 / 未来复用)
+ *  - 编辑部风格: 无阴影, 细线描边, 纸色底
  *  - 依赖 variables.css / base.css
  * ============================================================ */
 
-/* 基础白色卡片:白底 + 圆角 + 阴影 + 过渡 */
 .card,
 .content-card,
 .work-card {
-    background: var(--white);
+    background: var(--paper-soft);
+    border: 1px solid var(--line);
     border-radius: var(--radius);
-    box-shadow: var(--shadow);
     transition: var(--transition);
 }
 
-/* 内容卡片默认内边距与外间距 */
 .content-card {
-    padding: 25px;
-    margin-bottom: 20px;
+    padding: 34px 36px;
+    margin-bottom: 22px;
 }
 
-/* 内容卡片的二级标题:左侧下划线 */
 .content-card h2 {
-    color: var(--primary-dark);
-    margin-bottom: 15px;
-    font-size: 20px;
-    padding-bottom: 8px;
-    border-bottom: 2px solid var(--primary);
-    display: inline-block;
+    font-family: var(--font-serif);
+    color: var(--ink);
+    margin-bottom: 18px;
+    font-size: 22px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--line);
 }
 
-/* 列表段落 */
 .content-card p {
-    color: var(--text-dark);
+    color: var(--ink-text);
     font-size: 15px;
-    line-height: 1.8;
+    line-height: 1.9;
     margin-bottom: 12px;
 }
 
-/* 列表项 */
-.content-card ul {
-    margin-left: 15px;
-    margin-bottom: 15px;
-}
-.content-card li {
-    margin-bottom: 8px;
-    line-height: 1.6;
-    font-size: 15px;
+.content-card p:last-child {
+    margin-bottom: 0;
 }
 
-/* 个人信息卡片:头像 + 信息横排 */
+.content-card ul {
+    margin: 0 0 4px;
+    padding: 0;
+}
+
+.content-card li {
+    position: relative;
+    padding-left: 20px;
+    margin-bottom: 10px;
+    line-height: 1.85;
+    font-size: 15px;
+    color: var(--ink-text);
+}
+
+.content-card li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 12px;
+    width: 10px;
+    height: 1px;
+    background: var(--accent);
+}
+
+.content-card strong {
+    color: var(--ink);
+    font-weight: 600;
+}
+
+/* 个人信息卡片 (旧版结构兼容) */
 .profile-card {
     display: flex;
     gap: 30px;
     align-items: center;
     padding: 30px;
-    margin-bottom: 20px;
+    margin-bottom: 24px;
+    background: var(--paper-soft);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
 }
 
 .profile-card .avatar {
-    width: 120px;
-    height: 120px;
-    border-radius: 20%;
+    width: 112px;
+    height: 112px;
+    border-radius: 50%;
     object-fit: cover;
-    border: 4px solid var(--primary);
+    border: 1px solid var(--line-strong);
+    padding: 5px;
+    background: #fff;
     flex-shrink: 0;
 }
 
@@ -74,41 +97,44 @@
 }
 
 .profile-card .profile-info h1 {
-    color: var(--text-dark);
-    font-size: 28px;
+    color: var(--ink);
+    font-size: 32px;
+    letter-spacing: 0.08em;
     margin-bottom: 8px;
 }
 
 .profile-card .profile-info .subtitle {
-    color: var(--primary);
-    font-size: 16px;
-    font-weight: 500;
-    margin-bottom: 10px;
+    color: var(--accent-dark);
+    font-size: 14px;
+    letter-spacing: 0.1em;
+    margin-bottom: 8px;
 }
 
 .profile-card .profile-info .location {
-    color: var(--text-light);
-    font-size: 14px;
+    color: var(--muted);
+    font-size: 13px;
     display: flex;
     align-items: center;
     gap: 5px;
 }
 
-/* 移动端 */
 @media (max-width: 768px) {
     .profile-card {
         flex-direction: column;
         text-align: center;
-        padding: 25px 20px;
+        padding: 24px 20px;
     }
     .profile-card .avatar {
-        width: 100px;
-        height: 100px;
+        width: 96px;
+        height: 96px;
     }
     .profile-card .profile-info h1 {
-        font-size: 24px;
+        font-size: 26px;
+    }
+    .content-card {
+        padding: 24px 20px;
     }
     .content-card h2 {
-        font-size: 18px;
+        font-size: 19px;
     }
 }

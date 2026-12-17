@@ -4,85 +4,82 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>注册 - 倾城的个人网站</title>
-    <!-- 共享样式:变量 → 基础 → 加载动画 → 表单 -->
+    <!-- 共享样式: 变量 → 基础 → 表单 -->
     <link rel="stylesheet" href="./css/variables.css">
     <link rel="stylesheet" href="./css/base.css">
-    <link rel="stylesheet" href="./css/加载动画.css">
     <link rel="stylesheet" href="./css/form.css">
-    <style>
-        /* ==================== 注册页专属样式 ==================== */
-
-        /* body 居中(共享 base.css 默认非居中) */
-        body {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 20px;
-        }
-    </style>
 </head>
-<body>
-    <!-- 加载动画 -->
-    <div class="loading-container">
-        <div class="loading-spinner"></div>
-    </div>
-
-    <div class="register-card">
-        <div class="register-header">
-            <h1>用户注册</h1>
-        </div>
-        <div class="register-body">
-            <form id="registerForm" method="post">
-                <div class="form-group">
-                    <label for="username">注册账号</label>
-                    <input type="text" id="username" placeholder="请输入3-16位字母或数字" required>
-                    <div class="input-hint">支持小写字母和数字，长度为3-16位</div>
-                    <div class="error-message" id="usernameError"></div>
-                </div>
-
-                <div class="form-group">
-                    <label for="email">邮箱地址</label>
-                    <input type="email" id="email" placeholder="example@email.com" required>
-                    <div class="error-message" id="emailError"></div>
-                </div>
-
-                <div class="form-group">
-                    <label for="password">设置密码</label>
-                    <input type="password" id="password" placeholder="请输入6-20位密码" required>
-                    <div class="password-strength" id="passwordStrength">
-                        <div class="strength-bar" id="strengthBar"></div>
-                    </div>
-                    <div class="input-hint">密码长度6-20位，建议包含字母、数字和符号</div>
-                    <div class="error-message" id="passwordError"></div>
-                </div>
-
-                <div class="form-group">
-                    <label for="confirmPassword">确认密码</label>
-                    <input type="password" id="confirmPassword" placeholder="请再次输入密码" required>
-                    <div class="error-message" id="confirmPasswordError"></div>
-                </div>
-
-                <div class="form-group">
-                    <label>
-                        <input type="checkbox" id="agreeTerms" required>
-                        我已阅读并同意《用户服务协议》和《隐私政策》
-                    </label>
-                    <div class="error-message" id="termsError"></div>
-                </div>
-
-                <button type="submit" class="btn-primary">立即注册</button>
-            </form>
-
-            <div class="form-footer">
-                <p>已有账号？<a href="登录.html">前往登录</a></p>
+<body class="auth-page">
+    <div class="auth-shell">
+        <!-- 左侧照片区 -->
+        <aside class="auth-visual" style="background-image: url('./src/IMG_20240404_203935.jpg')">
+            <a class="auth-brand" href="./首页.html">倾诚<span>摄影作品集</span></a>
+            <div class="auth-quote">
+                <p class="auth-quote-en">QINGCHENG · PHOTOGRAPHY</p>
+                <p class="auth-quote-text">留不住的时光，<br>交给镜头。</p>
             </div>
-        </div>
+            <p class="auth-visual-meta">重庆 · 自由摄影师</p>
+        </aside>
+
+        <!-- 右侧表单区 -->
+        <main class="auth-panel">
+            <div class="register-card">
+                <header class="auth-head">
+                    <p class="auth-eyebrow">Join us</p>
+                    <h1>用户注册</h1>
+                    <p class="auth-sub">创建一个账号，收藏喜欢的光影</p>
+                </header>
+
+                <form id="registerForm" method="post">
+                    <div class="form-group">
+                        <label for="username">注册账号</label>
+                        <input type="text" id="username" placeholder="请输入3-16位字母或数字" autocomplete="username" required>
+                        <div class="input-hint">支持小写字母和数字，长度为3-16位</div>
+                        <div class="error-message" id="usernameError"></div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="email">邮箱地址</label>
+                        <input type="email" id="email" placeholder="example@email.com" autocomplete="email" required>
+                        <div class="error-message" id="emailError"></div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="password">设置密码</label>
+                        <input type="password" id="password" placeholder="请输入6-20位密码" autocomplete="new-password" required>
+                        <div class="password-strength" id="passwordStrength">
+                            <div class="strength-bar" id="strengthBar"></div>
+                        </div>
+                        <div class="input-hint">密码长度6-20位，建议包含字母、数字和符号</div>
+                        <div class="error-message" id="passwordError"></div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="confirmPassword">确认密码</label>
+                        <input type="password" id="confirmPassword" placeholder="请再次输入密码" autocomplete="new-password" required>
+                        <div class="error-message" id="confirmPasswordError"></div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="checkbox" for="agreeTerms">
+                            <input type="checkbox" id="agreeTerms" required>
+                            <span>我已阅读并同意《用户服务协议》和《隐私政策》</span>
+                        </label>
+                        <div class="error-message" id="termsError"></div>
+                    </div>
+
+                    <button type="submit" class="btn-primary">立即注册</button>
+                </form>
+
+                <div class="form-footer">
+                    <p>已有账号？<a href="登录.html">前往登录</a></p>
+                </div>
+            </div>
+        </main>
     </div>
 
     <script>
         window.addEventListener('DOMContentLoaded', () => {
-            setTimeout(() => document.body.classList.add('loaded'), 300);
-            
             initFormValidation();
             initPasswordStrength();
         });
@@ -93,7 +90,6 @@
             const email = document.getElementById('email');
             const password = document.getElementById('password');
             const confirmPassword = document.getElementById('confirmPassword');
-            const agreeTerms = document.getElementById('agreeTerms');
 
             // 实时验证
             username.addEventListener('blur', validateUsername);
@@ -103,13 +99,13 @@
 
             form.addEventListener('submit', (e) => {
                 e.preventDefault();
-                
-                const isValid = validateUsername() && 
-                               validateEmail() && 
-                               validatePassword() && 
-                               validateConfirmPassword() && 
+
+                const isValid = validateUsername() &&
+                               validateEmail() &&
+                               validatePassword() &&
+                               validateConfirmPassword() &&
                                validateTerms();
-                
+
                 if (isValid) {
                     // 模拟注册
                     const userData = {
@@ -118,11 +114,11 @@
                         password: password.value,
                         registerTime: new Date().toISOString()
                     };
-                    
+
                     localStorage.setItem('user_' + username.value, JSON.stringify(userData));
                     localStorage.setItem('isLoggedIn', 'true');
                     localStorage.setItem('username', username.value);
-                    
+
                     alert('注册成功！欢迎加入我们！');
                     window.location.href = '首页.html';
                 }
@@ -133,20 +129,20 @@
             const username = document.getElementById('username');
             const error = document.getElementById('usernameError');
             const regex = /^[a-z0-9]{3,16}$/;
-            
+
             if (!regex.test(username.value)) {
                 error.textContent = '账号格式不正确，请输入3-16位小写字母或数字';
                 error.style.display = 'block';
                 return false;
             }
-            
+
             // 检查是否已存在
             if (localStorage.getItem('user_' + username.value)) {
                 error.textContent = '该账号已被注册，请使用其他账号';
                 error.style.display = 'block';
                 return false;
             }
-            
+
             error.style.display = 'none';
             return true;
         }
@@ -155,13 +151,13 @@
             const email = document.getElementById('email');
             const error = document.getElementById('emailError');
             const regex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-            
+
             if (!regex.test(email.value)) {
                 error.textContent = '请输入有效的邮箱地址';
                 error.style.display = 'block';
                 return false;
             }
-            
+
             error.style.display = 'none';
             return true;
         }
@@ -169,13 +165,13 @@
         function validatePassword() {
             const password = document.getElementById('password');
             const error = document.getElementById('passwordError');
-            
+
             if (password.value.length < 6) {
                 error.textContent = '密码长度至少为6位';
                 error.style.display = 'block';
                 return false;
             }
-            
+
             error.style.display = 'none';
             updatePasswordStrength(password.value);
             return true;
@@ -185,13 +181,13 @@
             const password = document.getElementById('password');
             const confirmPassword = document.getElementById('confirmPassword');
             const error = document.getElementById('confirmPasswordError');
-            
+
             if (confirmPassword.value !== password.value) {
                 error.textContent = '两次输入的密码不一致';
                 error.style.display = 'block';
                 return false;
             }
-            
+
             error.style.display = 'none';
             return true;
         }
@@ -199,22 +195,19 @@
         function validateTerms() {
             const agreeTerms = document.getElementById('agreeTerms');
             const error = document.getElementById('termsError');
-            
+
             if (!agreeTerms.checked) {
                 error.textContent = '请阅读并同意服务协议和隐私政策';
                 error.style.display = 'block';
                 return false;
             }
-            
+
             error.style.display = 'none';
             return true;
         }
 
         function initPasswordStrength() {
             const password = document.getElementById('password');
-            const strengthContainer = document.getElementById('passwordStrength');
-            const strengthBar = document.getElementById('strengthBar');
-            
             password.addEventListener('input', () => {
                 updatePasswordStrength(password.value);
             });
@@ -223,14 +216,14 @@
         function updatePasswordStrength(password) {
             const strengthContainer = document.getElementById('passwordStrength');
             const strengthBar = document.getElementById('strengthBar');
-            
+
             if (password.length === 0) {
                 strengthContainer.style.display = 'none';
                 return;
             }
-            
+
             strengthContainer.style.display = 'block';
-            
+
             let strength = 0;
             if (password.length >= 8) strength++;
             if (password.length >= 12) strength++;
@@ -238,9 +231,9 @@
             if (/[A-Z]/.test(password)) strength++;
             if (/[0-9]/.test(password)) strength++;
             if (/[^a-zA-Z0-9]/.test(password)) strength++;
-            
+
             strengthBar.className = 'strength-bar';
-            
+
             if (strength <= 2) {
                 strengthBar.classList.add('strength-weak');
             } else if (strength <= 4) {

@@ -160,41 +160,43 @@
      * 保证图像不会"飘"出可视区域
      */
     function clampAndApply() {
-        clampTranslate();
-        applyTransform();
-    }
-
-    /**
-     * 边界限制:把图像位置修正到合法范围
-     * 规则(单一公式,所有 scale 通用):
-     *   图像的 left ∈ [modal.left,  modal.right  - imgW]
-     *   图像的 top  ∈ [modal.top,   modal.bottom - imgH]
-     *
-     *   - 图像 >= 容器:区间两端颠倒(只能贴一边),图像最多覆盖容器
-     *   - 图像 <  容器:区间正向,图像只能在容器内部移动,不会跑出去
-     *
-     * 关键:这里不主动"居中",只"夹紧"。
-     *   旧的 force-center 逻辑会在 scale<1 时写入一个 translate 偏移,
-     *   缩回去后这个偏移会带着,造成"乱飘"。新版杜绝这种偏移。
-     */
-    function clampTranslate() {
         if (!modal || !modalImg) return;
-        const imgRect   = modalImg.getBoundingClientRect();   // 当前实际占位
-        const modalRect = modal.getBoundingClientRect();      // 可视容器
 
-        // left / top 各自的合法区间(区间端点大小自动处理"图大"和"图小"两种情况)
+        // ===== 关键修复:先 apply,再 measure,再 clamp =====
+        // 旧实现顺序是 measure(拿上一帧位置) → 算 delta → apply,
+        // 当一帧里拖动幅度跨过边界时,delta 是用上一帧位置算的,
+        // 算小了,只把图拉回"离边界还差一点"。下一帧鼠标再往前推一点,
+        // 图又冲出去一点,clamp 又拉回一点 → 来回反复 = 抽搐。
+        //
+        // 新顺序:先 apply(把本帧的 translate 真正贴上去)→
+        // 再 measure(拿到的是包含本帧位移的"实际位置")→
+        // 再算 delta,delta 一次就够 → 边界外不会抖。
+
+        // 1) 先把当前 state.translateX/Y/scale 渲染出去
+        applyTransform();
+
+        // 2) 测量渲染后的真实位置
+        const imgRect   = modalImg.getBoundingClientRect();
+        const modalRect = modal.getBoundingClientRect();
+
+        // 3) 单一公式算合法区间(图大/图小都正确)
         const minLeft = Math.min(modalRect.left, modalRect.right  - imgRect.width);
         const maxLeft = Math.max(modalRect.left, modalRect.right  - imgRect.width);
         const minTop  = Math.min(modalRect.top,  modalRect.bottom - imgRect.height);
         const maxTop  = Math.max(modalRect.top,  modalRect.bottom - imgRect.height);
 
-        // 把当前 left/top 夹到合法区间
+        // 4) 实际位置夹到合法区间
         const desiredLeft = Math.max(minLeft, Math.min(maxLeft, imgRect.left));
         const desiredTop  = Math.max(minTop,  Math.min(maxTop,  imgRect.top));
 
-        // 累加差量(而不是直接赋值,因为这里用的是"实际位置",不是"translate 值")
-        state.translateX += (desiredLeft - imgRect.left);
-        state.translateY += (desiredTop  - imgRect.top);
+        // 5) 有偏差才修正并重渲染(无偏差时跳过,避免无谓的 style 写入)
+        const dx = desiredLeft - imgRect.left;
+        const dy = desiredTop  - imgRect.top;
+        if (Math.abs(dx) > 0.01 || Math.abs(dy) > 0.01) {
+            state.translateX += dx;
+            state.translateY += dy;
+            applyTransform();
+        }
     }
 
     function resetTransform() {

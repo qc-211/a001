@@ -2,122 +2,324 @@
 <html lang="zh-CN">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>互免约拍 - 倾城的个人网站</title>
-    <!-- 共享样式:变量 → 基础 → 加载动画 → 导航 → 页脚 → 区块标题 → 卡片 -->
+    <!-- 共享样式: 变量 → 基础 → 导航 → 页脚 → 区块页头 -->
     <link rel="stylesheet" href="./css/variables.css">
     <link rel="stylesheet" href="./css/base.css">
-    <link rel="stylesheet" href="./css/加载动画.css">
     <link rel="stylesheet" href="./css/navigation.css">
     <link rel="stylesheet" href="./css/页脚.css">
     <link rel="stylesheet" href="./css/section-header.css">
-    <link rel="stylesheet" href="./css/card.css">
     <style>
         /* ==================== 约拍页专属样式 ==================== */
 
-        /* 容器收紧 */
-        .container { max-width: 1000px; padding: 0 15px; }
-
-        /* 区块标题本页面更紧凑 + 字号略小 */
-        .section-header { margin-bottom: 30px; }
-        .section-title { font-size: 28px; font-weight: 600; }
-        .section-subtitle { font-size: 14px; }
-
-        .contact-section {
-            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
-            color: var(--white);
-            text-align: center;
-            padding: 30px 20px;
-            border-radius: var(--radius);
-            margin-top: 30px;
-            /* 【新增】硬件加速 */
-            will-change: transform;
-            transform: translateZ(0);
+        /* 每个章节: 左侧编号标题 + 右侧内容 */
+        .booking-block {
+            display: grid;
+            grid-template-columns: 250px 1fr;
+            gap: 48px;
+            padding: 48px 0;
+            border-bottom: 1px solid var(--line);
         }
 
-        .contact-section h2 {
-            font-size: 22px;
-            margin-bottom: 15px;
+        .booking-label .no {
+            display: block;
+            font-size: 11px;
+            font-weight: 500;
+            letter-spacing: 0.28em;
+            color: var(--accent-dark);
+            margin-bottom: 12px;
         }
 
-        .contact-section p {
+        .booking-label h2 {
+            font-family: var(--font-serif);
+            font-size: 26px;
+            font-weight: 600;
+            letter-spacing: 0.08em;
+            color: var(--ink);
+            line-height: 1.35;
+        }
+
+        .booking-lead {
             font-size: 15px;
-            opacity: 0.9;
+            line-height: 1.9;
+            color: var(--ink-text);
+            letter-spacing: 0.02em;
+            margin-bottom: 26px;
+        }
+
+        /* 合作说明: 2×2 细线网格 */
+        .principles {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            border-top: 1px solid var(--line);
+            border-left: 1px solid var(--line);
+        }
+
+        .principle {
+            padding: 26px 28px 28px;
+            border-right: 1px solid var(--line);
+            border-bottom: 1px solid var(--line);
+            background: rgba(255, 255, 255, 0.28);
+            transition: background 0.35s ease;
+        }
+
+        .principle:hover {
+            background: var(--paper-soft);
+        }
+
+        .principle .p-no {
+            display: block;
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: 13px;
+            letter-spacing: 0.1em;
+            color: var(--accent-dark);
+            margin-bottom: 10px;
+        }
+
+        .principle h3 {
+            font-family: var(--font-serif);
+            font-size: 19px;
+            font-weight: 600;
+            letter-spacing: 0.08em;
+            color: var(--ink);
+            margin-bottom: 8px;
+        }
+
+        .principle p {
+            font-size: 13.5px;
+            line-height: 1.8;
+            color: var(--muted);
+        }
+
+        /* 合作流程: 竖向时间线 */
+        .steps {
+            counter-reset: step;
+        }
+
+        .steps li {
+            counter-increment: step;
+            position: relative;
+            margin-left: 17px;
+            padding: 0 0 30px 44px;
+            border-left: 1px solid var(--line);
+        }
+
+        .steps li:last-child {
+            padding-bottom: 0;
+            border-left-color: transparent;
+        }
+
+        .steps li::before {
+            content: counter(step, decimal-leading-zero);
+            position: absolute;
+            left: -17px;
+            top: -2px;
+            width: 34px;
+            height: 34px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            background: var(--paper);
+            border: 1px solid var(--line-strong);
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: 12px;
+            letter-spacing: 0.04em;
+            color: var(--accent-dark);
+            transition: background 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+        }
+
+        .steps li:hover::before {
+            background: var(--ink);
+            border-color: var(--ink);
+            color: var(--accent-soft);
+        }
+
+        .steps h3 {
+            font-family: var(--font-serif);
+            font-size: 18px;
+            font-weight: 600;
+            letter-spacing: 0.08em;
+            color: var(--ink);
+            margin: 2px 0 8px;
+        }
+
+        .steps p {
+            font-size: 14px;
+            line-height: 1.9;
+            color: var(--muted);
+            max-width: 580px;
+        }
+
+        /* 重要须知 */
+        .notes li {
+            position: relative;
+            padding-left: 22px;
+            margin-bottom: 14px;
+            font-size: 15px;
+            line-height: 1.85;
+            color: var(--ink-text);
+        }
+
+        .notes li:last-child {
+            margin-bottom: 0;
+        }
+
+        .notes li::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 13px;
+            width: 10px;
+            height: 1px;
+            background: var(--accent);
+        }
+
+        /* 联系我 (墨色信息带) */
+        .contact-band {
+            margin: 56px 0 96px;
+            padding: 56px 56px 52px;
+            background: var(--ink);
+            color: var(--paper-text);
+            border-radius: 3px;
+        }
+
+        .contact-band .eyebrow {
+            color: rgba(245, 242, 236, 0.55);
+        }
+
+        .contact-band .eyebrow::before {
+            background: var(--accent-soft);
+        }
+
+        .contact-head {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px 32px;
+            margin-bottom: 40px;
+        }
+
+        .contact-head h2 {
+            font-family: var(--font-serif);
+            font-size: 36px;
+            font-weight: 600;
+            letter-spacing: 0.1em;
+            color: var(--paper-text);
+        }
+
+        .contact-head .sub {
+            font-size: 14px;
+            letter-spacing: 0.1em;
+            color: rgba(245, 242, 236, 0.58);
+            padding-bottom: 6px;
         }
 
         .contact-info {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-            gap: 15px;
-            margin-top: 20px;
+            grid-template-columns: repeat(4, 1fr);
+            border-top: 1px solid var(--line-light);
         }
 
         .contact-item {
-            background: rgba(255,255,255,0.1);
-            padding: 15px;
-            border-radius: 8px;
-            /* 【新增】硬件加速 */
-            will-change: transform;
-            transform: translateZ(0);
-            transition: var(--transition);
+            padding: 28px 26px 0 0;
         }
 
-        .contact-item:hover {
-            background: rgba(255,255,255,0.15);
+        .contact-item + .contact-item {
+            padding-left: 26px;
+            border-left: 1px solid var(--line-light);
         }
 
-        .contact-item h3 {
+        .contact-item .c-label {
+            display: block;
+            font-size: 11px;
+            font-weight: 500;
+            letter-spacing: 0.28em;
+            color: var(--accent-soft);
+            margin-bottom: 14px;
+        }
+
+        .contact-item .c-main {
+            font-family: var(--font-serif);
+            font-size: 18px;
+            font-weight: 600;
+            letter-spacing: 0.04em;
+            color: #fff;
             margin-bottom: 8px;
-            font-size: 16px;
+            word-break: break-word;
+            line-height: 1.5;
         }
 
-        .contact-item p {
-            font-size: 14px;
-            opacity: 0.9;
+        .contact-item .c-sub {
+            font-size: 12.5px;
+            line-height: 1.75;
+            color: rgba(245, 242, 236, 0.52);
         }
 
-        /* 移动端优化 */
-        @media (max-width: 768px) {
-            .section-title {
-                font-size: 24px;
-            }
-            
-            .content-card {
-                padding: 20px;
-            }
-            
-            .content-card h2 {
-                font-size: 18px;
-            }
-            
-            .content-card p, .content-card li {
-                font-size: 14px;
-            }
-
-            .contact-info {
+        /* 响应式 */
+        @media (max-width: 960px) {
+            .booking-block {
                 grid-template-columns: 1fr;
-                gap: 10px;
+                gap: 22px;
+                padding: 36px 0;
             }
+            .contact-band {
+                padding: 44px 36px 40px;
+            }
+            .contact-info {
+                grid-template-columns: repeat(2, 1fr);
+                border-top: none;
+            }
+            .contact-item,
+            .contact-item + .contact-item {
+                padding: 22px 24px 22px 0;
+                border-left: none;
+                border-bottom: 1px solid var(--line-light);
+            }
+            .contact-item:nth-child(even) {
+                padding-left: 24px;
+                border-left: 1px solid var(--line-light);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .booking-label h2 { font-size: 22px; }
+            .principles { grid-template-columns: 1fr; }
+            .principle { padding: 22px 20px; }
+            .steps li { padding-left: 34px; padding-bottom: 26px; }
+            .notes li { font-size: 14px; }
+            .contact-band {
+                margin: 40px 0 64px;
+                padding: 36px 22px 32px;
+            }
+            .contact-head { margin-bottom: 26px; }
+            .contact-head h2 { font-size: 25px; letter-spacing: 0.06em; }
+            .contact-info { grid-template-columns: 1fr; }
+            .contact-item,
+            .contact-item + .contact-item,
+            .contact-item:nth-child(even) {
+                padding: 20px 0;
+                border-left: none;
+            }
+            .contact-item:last-child { border-bottom: none; padding-bottom: 0; }
         }
     </style>
 </head>
 <body>
-    <!-- 加载动画 -->
-    <div class="loading-container">
-        <div class="loading-spinner"></div>
-    </div>
-
     <!-- 导航栏 -->
     <header class="header">
         <div class="container">
             <h1 class="logo">倾城的个人博客</h1>
-            <button class="menu-toggle">☰</button>
+            <button class="menu-toggle" aria-label="打开菜单">☰</button>
             <nav class="nav">
                 <a class="nav-item" href="./首页.html">首页</a>
                 <a class="nav-item" href="./列表.html">精选作品</a>
                 <a class="nav-item" href="./作品集.html">作品集</a>
-                <a class="nav-item nav-active" href="#">互免约拍</a>
+                <a class="nav-item nav-active" href="./约拍.html">约拍须知</a>
                 <a class="nav-item" href="./个人中心.html">个人中心</a>
+                <a class="nav-item" href="./圣诞树/AE-MerryChristmas.html">圣诞树</a>
             </nav>
             <div class="header-right">
                 <a href="./登录.html" class="btn-login">登录</a>
@@ -133,105 +335,157 @@
                 <p class="section-subtitle">用镜头记录美好，创作双赢作品</p>
             </div>
 
-            <!-- 服务介绍 -->
-            <div class="content-card">
-                <h2>📸 互免合作说明</h2>
-                <p>我提供拍摄服务，旨在与志同道合的朋友共同创作优质作品：</p>
-                <ul>
-                    <li>🤝 <strong>拍摄免费</strong>：不收取任何拍摄费用，模特也无需支付报酬</li>
-                    <li>📷 <strong>共同创作</strong>：双方共同策划主题，互相尊重创意想法</li>
-                    <li>💄 <strong>分工明确</strong>：模特负责服装、化妆；摄影师提供拍摄、后期</li>
-                    <li>🎨 <strong>作品共享</strong>：摄影师获得作品展示权，模特获得全部精修成片</li>
-                </ul>
-            </div>
-
-            <!-- 拍摄流程 -->
-            <div class="content-card">
-                <h2>📝 合作流程</h2>
-                <p><strong>第一步：沟通想法</strong><br>
-                通过邮箱或微信联系，发送您的模卡/生活照，说明想拍摄的风格、主题。</p>
-                
-                <p><strong>第二步：确定方案</strong><br>
-                双方协商拍摄方案，包括时间、地点、服装、妆容等细节。</p>
-                
-                <p><strong>第三步：愉快拍摄</strong><br>
-                按约定时间地点拍摄，保持轻松氛围，共同创作。</p>
-                
-                <p><strong>第四步：选片修图</strong><br>
-                拍摄后5-7天内提供原片选图，精修周期约10-15天。</p>
-                
-                <p><strong>第五步：交付成片</strong><br>
-                提供不少于20张精修高清图，双方按约定使用作品。</p>
-            </div>
-
-            <!-- 互免要求 -->
-          <!--  <div class="content-card">
-                <h2>✨ 对模特的期望</h2>
-                <ul>
-                    <li>有良好的表现力，面对镜头不紧张（新手可培养）</li>
-                    <li>能自主完成妆容和发型（简单日常妆即可）</li>
-                    <li>服装符合拍摄主题，建议提前沟通搭配</li>
-                    <li>守时守约，如有变动至少提前48小时通知</li>
-                    <li>同意摄影师将作品用于个人宣传（平台展示、参赛等）</li>
-                    <li>发布作品时需标注摄影师信息（@倾城摄影）</li>
-                </ul>
-            </div> -->
-
-            <!-- 注意事项 -->
-            <div class="content-card">
-                <h2>⚠️ 重要须知</h2>
-                <ul>
-                    <li>至少提前2天预约，需提供近期生活照或模卡</li>
-                    <li>拍摄地点优先选择重庆主城区内公共交通便利处</li>
-                    <li>互免不等于随意拍摄，双方均需认真对待创作</li>
-                    <li>精修风格以自然高级为主，接受合理范围内的微调</li>
-
-                </ul>
-            </div>
-
-            <!-- 联系方式 -->
-            <div class="contact-section">
-                <h2>📞 联系我</h2>
-                <p>期待与你创作出好作品！</p>
-                <div class="contact-info">
-                    <div class="contact-item">
-                        <h3>📧 邮箱</h3>
-                        <p>2196353107@qq.com</p>
-                        <p>（拍摄想法）</p>
-                    </div>
-                    <div class="contact-item">
-                        <h3>📱 微信</h3>
-                        <p>c2196353107</p>
-                        <p>（备注"互免约拍"）</p>
-                    </div>
-                    <div class="contact-item">
-                        <h3>📍 常驻地点</h3>
-                        <p>重庆主城区</p>
-                        <p>（可协商周边地区）</p>
-                    </div>
-                    <div class="contact-item">
-                        <h3>🕐 拍摄时间</h3>
-                        <p>周末/节假日</p>
-                        <p>工作日需提前协商</p>
+            <!-- 01 互免合作说明 -->
+            <section class="booking-block">
+                <div class="booking-label">
+                    <span class="no">01</span>
+                    <h2>互免合作说明</h2>
+                </div>
+                <div class="booking-content">
+                    <p class="booking-lead">我提供拍摄服务，旨在与志同道合的朋友共同创作优质作品：</p>
+                    <div class="principles">
+                        <div class="principle">
+                            <span class="p-no">01</span>
+                            <h3>拍摄免费</h3>
+                            <p>不收取任何拍摄费用，模特也无需支付报酬。</p>
+                        </div>
+                        <div class="principle">
+                            <span class="p-no">02</span>
+                            <h3>共同创作</h3>
+                            <p>双方共同策划主题，互相尊重创意想法。</p>
+                        </div>
+                        <div class="principle">
+                            <span class="p-no">03</span>
+                            <h3>分工明确</h3>
+                            <p>模特负责服装、化妆；摄影师提供拍摄、后期。</p>
+                        </div>
+                        <div class="principle">
+                            <span class="p-no">04</span>
+                            <h3>作品共享</h3>
+                            <p>摄影师获得作品展示权，模特获得全部精修成片。</p>
+                        </div>
                     </div>
                 </div>
-            </div>
+            </section>
+
+            <!-- 02 合作流程 -->
+            <section class="booking-block">
+                <div class="booking-label">
+                    <span class="no">02</span>
+                    <h2>合作流程</h2>
+                </div>
+                <div class="booking-content">
+                    <ol class="steps">
+                        <li>
+                            <h3>沟通想法</h3>
+                            <p>通过邮箱或微信联系，发送您的模卡/生活照，说明想拍摄的风格、主题。</p>
+                        </li>
+                        <li>
+                            <h3>确定方案</h3>
+                            <p>双方协商拍摄方案，包括时间、地点、服装、妆容等细节。</p>
+                        </li>
+                        <li>
+                            <h3>愉快拍摄</h3>
+                            <p>按约定时间地点拍摄，保持轻松氛围，共同创作。</p>
+                        </li>
+                        <li>
+                            <h3>选片修图</h3>
+                            <p>拍摄后 5-7 天内提供原片选图，精修周期约 10-15 天。</p>
+                        </li>
+                        <li>
+                            <h3>交付成片</h3>
+                            <p>提供不少于 20 张精修高清图，双方按约定使用作品。</p>
+                        </li>
+                    </ol>
+                </div>
+            </section>
+
+            <!-- 03 重要须知 -->
+            <section class="booking-block">
+                <div class="booking-label">
+                    <span class="no">03</span>
+                    <h2>重要须知</h2>
+                </div>
+                <div class="booking-content">
+                    <ul class="notes">
+                        <li>至少提前 2 天预约，需提供近期生活照或模卡</li>
+                        <li>拍摄地点优先选择重庆主城区内公共交通便利处</li>
+                        <li>互免不等于随意拍摄，双方均需认真对待创作</li>
+                        <li>精修风格以自然高级为主，接受合理范围内的微调</li>
+                    </ul>
+                </div>
+            </section>
+
+            <!-- 联系我 -->
+            <section class="contact-band">
+                <div class="contact-head">
+                    <div>
+                        <p class="eyebrow">Contact · 联系我</p>
+                        <h2>期待与你创作出好作品</h2>
+                    </div>
+                    <p class="sub">约拍请备注“互免约拍”</p>
+                </div>
+                <div class="contact-info">
+                    <div class="contact-item">
+                        <span class="c-label">邮箱</span>
+                        <p class="c-main">2196353107@qq.com</p>
+                        <p class="c-sub">发送拍摄想法</p>
+                    </div>
+                    <div class="contact-item">
+                        <span class="c-label">微信</span>
+                        <p class="c-main">c2196353107</p>
+                        <p class="c-sub">备注“互免约拍”</p>
+                    </div>
+                    <div class="contact-item">
+                        <span class="c-label">常驻地点</span>
+                        <p class="c-main">重庆主城区</p>
+                        <p class="c-sub">可协商周边地区</p>
+                    </div>
+                    <div class="contact-item">
+                        <span class="c-label">拍摄时间</span>
+                        <p class="c-main">周末 / 节假日</p>
+                        <p class="c-sub">工作日需提前协商</p>
+                    </div>
+                </div>
+            </section>
         </div>
     </main>
 
     <!-- 页脚 -->
     <footer class="footer">
         <div class="container">
-            <h3>倾城的个人网站</h3>
-            <p class="footer-desc">用镜头捕捉生活中的美好瞬间，记录时光的痕迹</p>
-            <div class="divider"></div>
-            <p class="copyright">© 2025 倾城的个人网站 | 自由摄影师作品展示</p>
-            <p class="copyright">联系方式：2196353107@qq.com | 约拍请私信</p>
+            <div class="footer-top">
+                <div class="footer-brand">
+                    <p class="footer-logo">倾诚<span>QINGCHENG · PHOTOGRAPHY</span></p>
+                    <p class="footer-desc">用镜头捕捉生活中的美好瞬间，记录时光的痕迹。</p>
+                </div>
+                <div class="footer-cols">
+                    <div class="footer-col">
+                        <h4>导航</h4>
+                        <a href="./首页.html">首页</a>
+                        <a href="./列表.html">精选作品</a>
+                        <a href="./作品集.html">作品集</a>
+                        <a href="./约拍.html">约拍须知</a>
+                        <a href="./个人中心.html">个人中心</a>
+                    </div>
+                    <div class="footer-col">
+                        <h4>联系</h4>
+                        <a href="mailto:2196353107@qq.com">2196353107@qq.com</a>
+                        <span>微信 c2196353107</span>
+                        <span>重庆 · 主城区</span>
+                    </div>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>© 2026 倾城的个人网站 · 自由摄影师作品展示</p>
+                <p>本网站作品均为原创 · 未经授权禁止商用转载</p>
+            </div>
         </div>
     </footer>
 
+    <button class="back-to-top" aria-label="回到顶部">↑</button>
+
     <script>
-        // ==================== 【新增】防抖函数 ====================
         function debounce(func, wait) {
             let timeout;
             return function executedFunction(...args) {
@@ -245,46 +499,45 @@
         }
 
         window.addEventListener('DOMContentLoaded', () => {
-            setTimeout(() => document.body.classList.add('loaded'), 300);
-            
+            initHeaderScroll();
             initMobileMenu();
             initBackToTop();
         });
 
+        function initHeaderScroll() {
+            const header = document.querySelector('.header');
+            const onScroll = () => header.classList.toggle('scrolled', window.scrollY > 40);
+            window.addEventListener('scroll', onScroll, { passive: true });
+            onScroll();
+        }
+
         function initMobileMenu() {
             const toggle = document.querySelector('.menu-toggle');
             const nav = document.querySelector('.nav');
-            
+
             toggle.addEventListener('click', () => {
-                nav.classList.toggle('active');
-                toggle.textContent = nav.classList.contains('active') ? '✕' : '☰';
+                const open = nav.classList.toggle('active');
+                toggle.textContent = open ? '✕' : '☰';
+                toggle.setAttribute('aria-label', open ? '关闭菜单' : '打开菜单');
+            });
+
+            nav.addEventListener('click', (e) => {
+                if (e.target.classList.contains('nav-item')) {
+                    nav.classList.remove('active');
+                    toggle.textContent = '☰';
+                }
             });
         }
 
-        // ==================== 【优化】防抖处理滚动事件 ====================
         function initBackToTop() {
-            const btn = document.querySelector('.back-to-top') || createBackToTopBtn();
-            
-            // 使用防抖函数，减少滚动事件触发频率
+            const btn = document.querySelector('.back-to-top');
             const handleScroll = debounce(() => {
-                btn.classList.toggle('visible', window.scrollY > 300);
-            }, 50);
-            
+                btn.classList.toggle('visible', window.scrollY > 400);
+            }, 80);
             window.addEventListener('scroll', handleScroll, { passive: true });
-            
             btn.addEventListener('click', () => {
                 window.scrollTo({ top: 0, behavior: 'smooth' });
             });
-        }
-
-        function createBackToTopBtn() {
-            // 样式由 css/页脚.css 提供,这里只创建元素并绑定行为
-            const btn = document.createElement('button');
-            btn.className = 'back-to-top';
-            btn.setAttribute('aria-label', '回到顶部');
-            btn.innerHTML = '↑';
-            document.body.appendChild(btn);
-            return btn;
         }
     </script>
 </body>

@@ -1,132 +1,337 @@
 /* ============================================================
- *  表单组件 (登录 / 注册共享)
+ *  登录 / 注册 (分屏画册式表单)
  *  - 依赖 variables.css / base.css
- *  - 结构约定:
- *      .login-card / .register-card
- *          ├ .login-header / .register-header
- *          └ .login-body / .register-body
- *              ├ .form-group (label + input + .input-hint + .error-message)
- *              └ .btn-primary
+ *  - 结构:
+ *      body.auth-page > .auth-shell
+ *          ├ aside.auth-visual (照片 + 品牌语)
+ *          └ main.auth-panel > .login-card / .register-card
+ *              ├ header.auth-head
+ *              ├ form > .form-group (label + input + .input-hint + .error-message)
+ *              └ .btn-primary / .demo-credentials / .form-footer
  * ============================================================ */
 
-/* 登录/注册卡片通用 */
+body.auth-page {
+    display: grid;
+    place-items: center;
+    min-height: 100vh;
+    padding: 40px 24px;
+    background:
+        radial-gradient(ellipse at 18% 8%, #26231e 0%, rgba(38, 35, 30, 0) 55%),
+        radial-gradient(ellipse at 85% 95%, #201d19 0%, rgba(32, 29, 25, 0) 50%),
+        #12110f;
+}
+
+.auth-shell {
+    display: grid;
+    grid-template-columns: 1.02fr 1fr;
+    width: min(1060px, 100%);
+    min-height: 660px;
+    background: var(--paper);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 4px;
+    overflow: hidden;
+    box-shadow: 0 40px 100px rgba(0, 0, 0, 0.45);
+}
+
+/* ===== 左侧: 照片区 ===== */
+.auth-visual {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 44px;
+    color: #fff;
+    background-size: cover;
+    background-position: center;
+    isolation: isolate;
+}
+
+.auth-visual::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background:
+        linear-gradient(to bottom, rgba(10, 10, 9, 0.55) 0%, rgba(10, 10, 9, 0.08) 34%, rgba(10, 10, 9, 0.18) 58%, rgba(10, 10, 9, 0.82) 100%);
+}
+
+.auth-brand {
+    font-family: var(--font-serif);
+    font-size: 24px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    color: #fff;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: baseline;
+    gap: 12px;
+    align-self: flex-start;
+}
+
+.auth-brand span {
+    font-family: var(--font-sans);
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.32em;
+    color: rgba(255, 255, 255, 0.72);
+}
+
+.auth-quote {
+    margin-top: auto;
+    padding-top: 40px;
+}
+
+.auth-quote-en {
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.36em;
+    color: var(--accent-soft);
+    margin-bottom: 18px;
+}
+
+.auth-quote-text {
+    font-family: var(--font-serif);
+    font-size: clamp(26px, 2.6vw, 36px);
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    line-height: 1.5;
+    color: #fff;
+    text-shadow: 0 2px 24px rgba(0, 0, 0, 0.35);
+}
+
+.auth-visual-meta {
+    margin-top: 26px;
+    padding-top: 18px;
+    border-top: 1px solid rgba(255, 255, 255, 0.2);
+    font-size: 12px;
+    letter-spacing: 0.2em;
+    color: rgba(255, 255, 255, 0.7);
+}
+
+/* ===== 右侧: 表单区 ===== */
+.auth-panel {
+    display: flex;
+    align-items: center;
+    padding: 52px 60px;
+    background: var(--paper);
+}
+
 .login-card,
 .register-card {
     width: 100%;
-    background: var(--white);
-    border-radius: var(--radius);
-    box-shadow: var(--shadow);
-    overflow: hidden;
-    transition: var(--transition);
+    background: transparent;
+    border-radius: 0;
+    box-shadow: none;
+    overflow: visible;
 }
 
-.login-card    { max-width: 450px; }
-.register-card { max-width: 500px; }
-
-/* 卡片顶部 (深色) */
-.login-header,
-.register-header {
-    background: var(--primary-dark);
-    color: var(--white);
-    padding: 30px;
-    text-align: center;
+.auth-head {
+    margin-bottom: 34px;
 }
 
-.login-header h1,
-.register-header h1 {
-    font-size: 28px;
-    margin: 0;
+.auth-eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 10.5px;
+    font-weight: 500;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--accent-dark);
+    margin-bottom: 14px;
 }
 
-/* 卡片正文 */
-.login-body,
-.register-body {
-    padding: 40px;
+.auth-eyebrow::before {
+    content: '';
+    width: 22px;
+    height: 1px;
+    background: var(--accent);
 }
 
-/* 表单分组 */
+.auth-head h1 {
+    font-family: var(--font-serif);
+    font-size: 34px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    color: var(--ink);
+    margin-bottom: 10px;
+}
+
+.auth-sub {
+    font-size: 13.5px;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+}
+
+/* ===== 表单控件 ===== */
 .form-group {
-    margin-bottom: 25px;
+    margin-bottom: 24px;
+}
+
+.register-card .form-group {
+    margin-bottom: 18px;
 }
 
 .form-group label {
     display: block;
-    margin-bottom: 8px;
-    color: var(--text-dark);
+    margin-bottom: 4px;
+    color: var(--muted);
+    font-size: 12px;
     font-weight: 500;
+    letter-spacing: 0.16em;
 }
 
 .form-group input {
     width: 100%;
-    padding: 12px 15px;
-    border: 1px solid #ddd;
-    border-radius: 8px;
-    font-size: 16px;
-    transition: var(--transition);
-    font-family: inherit;
+    padding: 11px 2px;
+    background: transparent;
+    border: none;
+    border-bottom: 1px solid var(--line-strong);
+    border-radius: 0;
+    font-size: 15px;
+    color: var(--ink);
+    font-family: var(--font-sans);
+    transition: border-color 0.3s ease;
+}
+
+.form-group input::placeholder {
+    color: #a9a297;
+    font-size: 14px;
+    letter-spacing: 0.02em;
 }
 
 .form-group input:focus {
     outline: none;
-    border-color: var(--primary);
-    box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.1);
+    border-bottom-color: var(--ink);
+    box-shadow: none;
 }
 
-/* 提示与错误 */
+/* 复选框单独处理 */
+.form-group label.checkbox {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 0;
+    font-size: 13px;
+    font-weight: 400;
+    letter-spacing: 0.02em;
+    line-height: 1.7;
+    color: var(--ink-text);
+    cursor: pointer;
+}
+
+.form-group input[type="checkbox"] {
+    width: 15px;
+    height: 15px;
+    padding: 0;
+    margin-top: 5px;
+    flex-shrink: 0;
+    border: 1px solid var(--line-strong);
+    accent-color: var(--ink);
+    cursor: pointer;
+}
+
 .input-hint {
     font-size: 12px;
-    color: var(--text-light);
-    margin-top: 5px;
+    letter-spacing: 0.02em;
+    color: #958e83;
+    margin-top: 6px;
+    line-height: 1.6;
 }
 
 .error-message {
     color: var(--error);
-    font-size: 14px;
-    margin-top: 5px;
+    font-size: 12.5px;
+    letter-spacing: 0.02em;
+    margin-top: 6px;
     display: none;
 }
 
 /* 主按钮 */
 .btn-primary {
     width: 100%;
-    padding: 14px;
-    background: var(--primary);
-    color: var(--white);
+    padding: 15px;
+    background: var(--ink);
+    color: var(--paper-text);
     border: none;
-    border-radius: 8px;
-    font-size: 16px;
-    font-family: inherit;
+    border-radius: 2px;
+    font-size: 14px;
+    letter-spacing: 0.24em;
+    text-indent: 0.24em;
+    font-family: var(--font-sans);
     cursor: pointer;
     transition: var(--transition);
-    margin-top: 10px;
+    margin-top: 12px;
 }
 
 .btn-primary:hover {
-    background: var(--primary-dark);
+    background: var(--accent-dark);
+    box-shadow: 0 10px 24px rgba(141, 104, 66, 0.28);
+}
+
+.btn-primary:active {
+    transform: translateY(1px);
+}
+
+/* 测试账号提示 */
+.demo-credentials {
+    background: rgba(176, 137, 95, 0.09);
+    border-left: 2px solid var(--accent);
+    padding: 13px 16px;
+    border-radius: 0 2px 2px 0;
+    margin-top: 22px;
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.8;
+}
+
+.demo-credentials h5 {
+    font-family: var(--font-sans);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.2em;
+    color: var(--accent-dark);
+    margin-bottom: 4px;
+}
+
+.demo-credentials code {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 14px;
+    color: var(--ink);
+    background: rgba(22, 21, 19, 0.07);
+    padding: 1px 6px;
+    border-radius: 2px;
 }
 
 /* 表单底部链接 */
 .form-footer {
     text-align: center;
-    margin-top: 25px;
-    padding-top: 25px;
-    border-top: 1px solid var(--gray-200);
+    margin-top: 26px;
+    padding-top: 22px;
+    border-top: 1px solid var(--line);
+    font-size: 13px;
+    color: var(--muted);
+    letter-spacing: 0.04em;
 }
 
 .form-footer a {
-    color: var(--primary);
+    color: var(--ink);
     text-decoration: none;
-    transition: var(--transition);
+    margin-left: 4px;
+    padding-bottom: 2px;
+    border-bottom: 1px solid var(--accent);
+    transition: color 0.3s ease, border-color 0.3s ease;
 }
 
 .form-footer a:hover {
-    text-decoration: underline;
+    color: var(--accent-dark);
+    border-color: var(--accent-dark);
 }
 
 /* 密码强度条 */
 .password-strength {
-    height: 4px;
-    background: var(--gray-200);
+    height: 2px;
+    background: var(--line);
     border-radius: 2px;
     margin-top: 8px;
     overflow: hidden;
@@ -142,3 +347,66 @@
 .strength-weak   { width: 33.33%; background: var(--error); }
 .strength-medium { width: 66.66%; background: var(--warning); }
 .strength-strong { width: 100%;  background: var(--success); }
+
+/* ===== 响应式 ===== */
+@media (max-width: 900px) {
+    body.auth-page {
+        padding: 20px 16px;
+        align-items: start;
+    }
+
+    .auth-shell {
+        grid-template-columns: 1fr;
+        min-height: 0;
+    }
+
+    .auth-visual {
+        min-height: 200px;
+        padding: 26px 24px;
+    }
+
+    .auth-visual::before {
+        background: linear-gradient(to bottom, rgba(10, 10, 9, 0.45) 0%, rgba(10, 10, 9, 0.2) 40%, rgba(10, 10, 9, 0.8) 100%);
+    }
+
+    .auth-brand {
+        font-size: 20px;
+    }
+
+    .auth-brand span {
+        display: none;
+    }
+
+    .auth-quote {
+        padding-top: 24px;
+    }
+
+    .auth-quote-en {
+        display: none;
+    }
+
+    .auth-quote-text {
+        font-size: 22px;
+        line-height: 1.45;
+    }
+
+    .auth-quote-text br {
+        display: none;
+    }
+
+    .auth-visual-meta {
+        display: none;
+    }
+
+    .auth-panel {
+        padding: 36px 26px 40px;
+    }
+
+    .auth-head {
+        margin-bottom: 28px;
+    }
+
+    .auth-head h1 {
+        font-size: 28px;
+    }
+}

@@ -1,179 +1,223 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-    <!-- 共享样式:变量 → 基础 → 加载动画 → 导航 → 页脚 → 区块标题 → 图片放大 -->
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>精选作品 - 倾城的个人网站</title>
+    <!-- 共享样式: 变量 → 基础 → 导航 → 页脚 → 区块页头 → 图片放大 -->
     <link rel="stylesheet" href="./css/variables.css">
     <link rel="stylesheet" href="./css/base.css">
-    <link rel="stylesheet" href="./css/加载动画.css">
     <link rel="stylesheet" href="./css/navigation.css">
     <link rel="stylesheet" href="./css/页脚.css">
     <link rel="stylesheet" href="./css/section-header.css">
     <link rel="stylesheet" href="./css/image-zoom.css">
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>精选作品 - 倾城的个人网站</title>
     <style>
-        /* ==================== 列表页专属样式 ==================== */
+        /* ==================== 精选作品页专属样式 ==================== */
+
+        /* 分类筛选 (文字标签式) */
+        .filter-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 30px;
+            margin-bottom: 38px;
+            border-bottom: 1px solid var(--line);
+        }
+
+        .filter-tag {
+            position: relative;
+            padding: 0 0 14px;
+            background: none;
+            border: none;
+            border-radius: 0;
+            font-family: var(--font-sans);
+            font-size: 14px;
+            letter-spacing: 0.1em;
+            color: var(--muted);
+            cursor: pointer;
+            transition: color 0.3s ease;
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+        }
+
+        .filter-tag::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: -1px;
+            height: 1px;
+            background: var(--ink);
+            transform: scaleX(0);
+            transform-origin: right center;
+            transition: transform 0.4s cubic-bezier(0.22, 0.61, 0.36, 1);
+        }
+
+        .filter-tag:hover {
+            color: var(--ink);
+        }
+
+        .filter-tag.active {
+            color: var(--ink);
+        }
+
+        .filter-tag.active::after {
+            transform: scaleX(1);
+            transform-origin: left center;
+        }
 
         /* 作品网格 */
         .works-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-            gap: 25px;
-            margin-bottom: 60px;
-            will-change: transform;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 44px 26px;
+            margin-bottom: 80px;
         }
 
         .work-card {
-            background: var(--white);
-            border-radius: var(--radius);
-            overflow: hidden;
-            box-shadow: var(--shadow);
-            transition: var(--transition);
-            cursor: pointer;
-            will-change: transform;
-            transform: translateZ(0);
-            contain: layout style paint;
             display: flex;
             flex-direction: column;
+            cursor: zoom-in;
+            background: transparent;
+            border-radius: 0;
+            box-shadow: none;
         }
 
-        .work-card:hover {
-            transform: translateY(-5px) translateZ(0);
-            box-shadow: var(--shadow-hover);
+        .work-thumb {
+            overflow: hidden;
+            border-radius: 3px;
+            background: #e4dfd6;
+            aspect-ratio: 4 / 3;
+            margin-bottom: 16px;
+            /* 隔离重绘范围: 图片悬停缩放只影响这一块 */
+            contain: layout paint;
         }
 
-        /* 图片完整显示 */
         .work-image {
             width: 100%;
-            object-fit: contain;
-            background: var(--gray-100);
-            padding: 10px;
-            transition: var(--transition);
-            will-change: transform;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            padding: 0;
+            background: #e4dfd6;
+            transition: transform 1.1s cubic-bezier(0.2, 0.6, 0.2, 1);
         }
 
         .work-card:hover .work-image {
-            transform: scale(1.05);
+            transform: scale(1.055);
         }
 
         .work-info {
-            padding: 20px;
-            will-change: transform;
-            flex: 1;
             display: flex;
             flex-direction: column;
-            justify-content: space-between;
+            flex: 1;
         }
 
         .work-title {
-            font-size: 18px;
+            font-family: var(--font-serif);
+            font-size: 20px;
+            font-weight: 600;
+            letter-spacing: 0.08em;
+            color: var(--ink);
             margin-bottom: 8px;
-            color: var(--text-dark);
+            transition: color 0.3s ease;
+        }
+
+        .work-card:hover .work-title {
+            color: var(--accent-dark);
         }
 
         .work-meta {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            font-size: 14px;
-            color: var(--text-light);
-        }
-
-        .work-location {
-            display: flex;
-            align-items: center;
-            gap: 5px;
-        }
-
-        /* 分类筛选 */
-        .filter-bar {
-            display: flex;
-            justify-content: center;
-            gap: 15px;
-            margin-bottom: 40px;
             flex-wrap: wrap;
+            gap: 6px 14px;
+            font-size: 12.5px;
+            letter-spacing: 0.08em;
+            color: var(--muted);
+            padding-top: 10px;
+            border-top: 1px solid var(--line);
         }
 
-        .filter-tag {
-            padding: 10px 20px;
-            background: var(--white);
-            border: 1px solid var(--gray-200);
-            border-radius: 25px;
-            cursor: pointer;
-            transition: var(--transition);
-            font-size: 14px;
-            touch-action: manipulation;
-            -webkit-tap-highlight-color: transparent;
-            will-change: transform;
-            transform: translateZ(0);
+        .work-category {
+            color: var(--accent-dark);
+            font-size: 11px;
+            letter-spacing: 0.18em;
         }
 
-        .filter-tag.active {
-            background: var(--primary);
-            color: var(--white);
-            border-color: var(--primary);
-        }
-
-        .filter-tag:hover:not(.active) {
-            border-color: var(--primary);
-            color: var(--primary);
-        }
-
-        /* 图片预览模态框样式已抽离到 css/image-zoom.css */
-
+        /* 大图预览下方的作品信息 */
         .modal-info {
             position: absolute;
-            bottom: -60px;
+            bottom: -70px;
             left: 0;
             right: 0;
             text-align: center;
-            color: var(--white);
+            color: #fff;
+            pointer-events: none;
         }
 
-        /* 导航栏固定定位优化 */
-        .header {
-            position: sticky;
-            top: 0;
-            z-index: 1000;
-            will-change: transform;
-            transform: translateZ(0);
-            backdrop-filter: none;
+        .modal-info h3 {
+            font-family: var(--font-serif);
+            font-size: 19px;
+            font-weight: 600;
+            letter-spacing: 0.14em;
+            color: #fff;
+            margin-bottom: 6px;
         }
 
-        /* 移动端适配 - 【关键修改】每行一张照片 */
+        .modal-info p {
+            font-size: 12px;
+            letter-spacing: 0.14em;
+            color: rgba(255, 255, 255, 0.62);
+        }
+
+        /* 响应式 */
+        @media (max-width: 1024px) {
+            .works-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 36px 20px;
+            }
+        }
+
         @media (max-width: 768px) {
+            .filter-bar {
+                gap: 22px;
+                margin-bottom: 28px;
+            }
+            .filter-tag {
+                font-size: 13px;
+                padding-bottom: 12px;
+            }
             .works-grid {
-                /* 【关键修改】改为单列布局 */
-                grid-template-columns: 1fr;
-                gap: 20px;
+                grid-template-columns: repeat(2, 1fr);
+                gap: 28px 14px;
+                margin-bottom: 56px;
             }
-            
-            .work-image {
-                /* 【关键修改】移动端调整图片高度 */
-                min-height: 200px;
-                max-height: 300px;
+            .work-thumb {
+                margin-bottom: 12px;
             }
-        }
-
-        @media (max-width: 480px) {
-            .works-grid {
-                gap: 15px;
+            .work-title {
+                font-size: 16px;
+                margin-bottom: 6px;
             }
-            
-            .work-image {
-                min-height: 180px;
-                max-height: 250px;
+            .work-meta {
+                font-size: 11.5px;
+                letter-spacing: 0.04em;
+                padding-top: 8px;
             }
+            .work-category {
+                font-size: 10px;
+                letter-spacing: 0.14em;
+            }
+            .modal-info {
+                bottom: -58px;
+            }
+            .modal-info h3 { font-size: 16px; }
+            .modal-info p { font-size: 11px; }
         }
     </style>
 </head>
 <body>
-    <!-- 加载动画 -->
-    <div class="loading-container">
-        <div class="loading-spinner"></div>
-    </div>
-
     <!-- 导航栏 -->
     <header class="header">
         <div class="container">
@@ -181,10 +225,11 @@
             <button class="menu-toggle" aria-label="打开菜单">☰</button>
             <nav class="nav">
                 <a class="nav-item" href="./首页.html">首页</a>
-                <a class="nav-item nav-active" href="#">精选作品</a>
+                <a class="nav-item nav-active" href="./列表.html">精选作品</a>
                 <a class="nav-item" href="./作品集.html">作品集</a>
                 <a class="nav-item" href="./约拍.html">约拍须知</a>
                 <a class="nav-item" href="./个人中心.html">个人中心</a>
+                <a class="nav-item" href="./圣诞树/AE-MerryChristmas.html">圣诞树</a>
             </nav>
             <div class="header-right">
                 <a href="./登录.html" class="btn-login">登录</a>
@@ -208,176 +253,174 @@
                 <div class="filter-tag" data-category="street">街头纪实</div>
             </div>
 
-            <!-- 作品网格 -->
-            <div class="works-grid" id="worksGrid">
-                <!-- 作品将通过JS动态加载 -->
-            </div>
+            <!-- 作品网格 (JS 动态加载) -->
+            <div class="works-grid" id="worksGrid"></div>
         </div>
     </main>
 
     <!-- 页脚 -->
     <footer class="footer">
         <div class="container">
-            <h3>倾城的个人网站</h3>
-            <p class="footer-desc">用镜头捕捉生活中的美好瞬间，记录时光的痕迹</p>
-            <div class="divider"></div>
-            <p class="copyright">© 2025 倾城的个人网站 | 自由摄影师作品展示</p>
-            <p class="copyright">联系方式：2196353107@qq.com | 约拍请私信</p>
+            <div class="footer-top">
+                <div class="footer-brand">
+                    <p class="footer-logo">倾诚<span>QINGCHENG · PHOTOGRAPHY</span></p>
+                    <p class="footer-desc">用镜头捕捉生活中的美好瞬间，记录时光的痕迹。</p>
+                </div>
+                <div class="footer-cols">
+                    <div class="footer-col">
+                        <h4>导航</h4>
+                        <a href="./首页.html">首页</a>
+                        <a href="./列表.html">精选作品</a>
+                        <a href="./作品集.html">作品集</a>
+                        <a href="./约拍.html">约拍须知</a>
+                        <a href="./个人中心.html">个人中心</a>
+                    </div>
+                    <div class="footer-col">
+                        <h4>联系</h4>
+                        <a href="mailto:2196353107@qq.com">2196353107@qq.com</a>
+                        <span>微信 c2196353107</span>
+                        <span>重庆 · 主城区</span>
+                    </div>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>© 2026 倾城的个人网站 · 自由摄影师作品展示</p>
+                <p>本网站作品均为原创 · 未经授权禁止商用转载</p>
+            </div>
         </div>
     </footer>
 
     <!-- 图片预览模态框 -->
     <div class="modal" id="imageModal">
         <div class="modal-content">
-            <button class="modal-close" id="modalClose">×</button>
+            <button class="modal-close" id="modalClose" aria-label="关闭预览">×</button>
             <img src="" alt="" class="modal-img" id="modalImg">
             <div class="modal-info" id="modalInfo"></div>
         </div>
     </div>
 
     <!-- 回到顶部 -->
-    <button class="back-to-top">↑</button>
+    <button class="back-to-top" aria-label="回到顶部">↑</button>
 
     <script>
         // 作品数据
+        // src   = 原图 (仅点击放大预览时加载, 保留完整画质)
+        // thumb = 压缩缩略图 (约 900px 宽, 用于网格列表; 原图多为 4096~6472px, 直接铺网格会非常吃内存和渲染)
         const worksData = [
-            { src: './src/IMG_20240404_203935.jpg', title: '奉节职教', location: '2022・奉节职教', category: 'city' },
-            { src: './src/IMG_20240403_210820.jpg', title: '校园时光', location: '2022・奉节职教', category: 'city' },
-            { src: './src/CRall_20230917_100431043.jpg', title: '广达厂区', location: '2023・重庆广达', category: 'city' },
-            { src: './src/IMG20251125173404.jpg', title: '建工记忆', location: '2025・重庆建工', category: 'street' },
-            { src: './src/IMG20250319181807.jpg', title: '东莞印象', location: '2025・广东东莞', category: 'city' },
-            { src: './src/IMG20240212182948.jpg', title: '奉节街拍', location: '2024・重庆奉节', category: 'street' },
-            { src: './src/IMG20250205215132.jpg', title: '猫咪日常', location: '2023・猫', category: 'nature' },
-            { src: './src/IMG_20240204_144317.jpg', title: '喵星人', location: '2023・猫', category: 'nature' },
-            { src: './src/IMG_20240211_144249.jpg', title: '慵懒午后', location: '2023・猫', category: 'nature' },
-            { src: './src/CRall_20230929_125636266.jpg', title: '山城夜色', location: '2022・重庆夜景', category: 'city' },
-            { src: './src/CRall_20230929_130850624.jpg', title: '重庆夜景', location: '2022・重庆夜景', category: 'city' },
-            { src: './src/CRall_20230929_135926367.jpg', title: '夜景', location: '2022・重庆夜景', category: 'city' }
+            { src: './src/IMG_20240404_203935.jpg', thumb: './src/thumbs/IMG_20240404_203935.jpg', title: '奉节职教', location: '2022・奉节职教', category: 'city' },
+            { src: './src/IMG_20240403_210820.jpg', thumb: './src/thumbs/IMG_20240403_210820.jpg', title: '校园时光', location: '2022・奉节职教', category: 'city' },
+            { src: './src/CRall_20230917_100431043.jpg', thumb: './src/thumbs/CRall_20230917_100431043.jpg', title: '广达厂区', location: '2023・重庆广达', category: 'city' },
+            { src: './src/IMG20251125173404.jpg', thumb: './src/thumbs/IMG20251125173404.jpg', title: '建工记忆', location: '2025・重庆建工', category: 'street' },
+            { src: './src/IMG20250319181807.jpg', thumb: './src/thumbs/IMG20250319181807.jpg', title: '东莞印象', location: '2025・广东东莞', category: 'city' },
+            { src: './src/IMG20240212182948.jpg', thumb: './src/thumbs/IMG20240212182948.jpg', title: '奉节街拍', location: '2024・重庆奉节', category: 'street' },
+            { src: './src/IMG20250205215132.jpg', thumb: './src/thumbs/IMG20250205215132.jpg', title: '猫咪日常', location: '2023・猫', category: 'nature' },
+            { src: './src/IMG_20240204_144317.jpg', thumb: './src/thumbs/IMG_20240204_144317.jpg', title: '喵星人', location: '2023・猫', category: 'nature' },
+            { src: './src/IMG_20240211_144249.jpg', thumb: './src/thumbs/IMG_20240211_144249.jpg', title: '慵懒午后', location: '2023・猫', category: 'nature' },
+            { src: './src/CRall_20230929_125636266.jpg', thumb: './src/thumbs/CRall_20230929_125636266.jpg', title: '山城夜色', location: '2022・重庆夜景', category: 'city' },
+            { src: './src/CRall_20230929_130850624.jpg', thumb: './src/thumbs/CRall_20230929_130850624.jpg', title: '重庆夜景', location: '2022・重庆夜景', category: 'city' },
+            { src: './src/CRall_20230929_135926367.jpg', thumb: './src/thumbs/CRall_20230929_135926367.jpg', title: '夜景', location: '2022・重庆夜景', category: 'city' }
         ];
 
-        // ==================== 【优化】防抖函数 ====================
-        function debounce(func, wait) {
-            let timeout;
-            return function executedFunction(...args) {
-                const later = () => {
-                    clearTimeout(timeout);
-                    func(...args);
-                };
-                clearTimeout(timeout);
-                timeout = setTimeout(later, wait);
-            };
-        }
-
         window.addEventListener('DOMContentLoaded', () => {
-            // 【优化】减少加载动画等待时间
-            setTimeout(() => document.body.classList.add('loaded'), 200);
-            
+            initScrollUI();
             initMobileMenu();
-            initBackToTop();
             initFilter();
             renderWorks('all');
         });
 
-        function initMobileMenu() {
-            const toggle = document.querySelector('.menu-toggle');
-            const nav = document.querySelector('.nav');
-            
-            toggle.addEventListener('click', () => {
-                nav.classList.toggle('active');
-                toggle.textContent = nav.classList.contains('active') ? '✕' : '☰';
-            });
+        // 滚动相关 UI: 导航栏阴影 + 回到顶部 (合并为单个 passive + rAF 节流监听)
+        function initScrollUI() {
+            const header = document.querySelector('.header');
+            const btn = document.querySelector('.back-to-top');
+            let ticking = false;
 
-            // 【优化】点击菜单项后自动关闭菜单
-            nav.addEventListener('click', (e) => {
-                if (e.target.classList.contains('nav-item')) {
-                    nav.classList.remove('active');
-                    toggle.textContent = '☰';
+            const update = () => {
+                const y = window.scrollY;
+                header.classList.toggle('scrolled', y > 40);
+                btn.classList.toggle('visible', y > 400);
+                ticking = false;
+            };
+
+            window.addEventListener('scroll', () => {
+                if (!ticking) {
+                    ticking = true;
+                    requestAnimationFrame(update);
                 }
-            });
-        }
+            }, { passive: true });
+            update();
 
-        // ==================== 【优化】防抖处理滚动事件 ====================
-        function initBackToTop() {
-            const btn = document.querySelector('.back-to-top') || createBackToTopBtn();
-            
-            // 使用防抖函数，减少滚动事件触发频率
-            const handleScroll = debounce(() => {
-                btn.classList.toggle('visible', window.scrollY > 300);
-            }, 100); // 100ms延迟，平衡性能和体验
-            
-            // 【优化】passive: true 提升滚动性能
-            window.addEventListener('scroll', handleScroll, { passive: true });
-            
             btn.addEventListener('click', () => {
                 window.scrollTo({ top: 0, behavior: 'smooth' });
             });
         }
 
-        function createBackToTopBtn() {
-            const btn = document.createElement('button');
-            btn.className = 'back-to-top';
-            btn.innerHTML = '↑';
-            btn.style.cssText = `
-                position: fixed;
-                bottom: 20px;
-                right: 20px;
-                width: 44px;
-                height: 44px;
-                border-radius: 50%;
-                background: var(--primary);
-                color: white;
-                border: none;
-                cursor: pointer;
-                opacity: 0;
-                transition: opacity 0.3s;
-                z-index: 1000;
-                font-size: 18px;
-                /* 【优化】硬件加速 */
-                will-change: transform;
-                transform: translateZ(0);
-                /* 【优化】移除点击高亮 */
-                -webkit-tap-highlight-color: transparent;
-                touch-action: manipulation;
-            `;
-            document.body.appendChild(btn);
-            return btn;
+        function setMenuOpen(open) {
+            const toggle = document.querySelector('.menu-toggle');
+            const nav = document.querySelector('.nav');
+            nav.classList.toggle('active', open);
+            document.body.classList.toggle('menu-open', open);
+            toggle.textContent = open ? '✕' : '☰';
+            toggle.setAttribute('aria-label', open ? '关闭菜单' : '打开菜单');
+        }
+
+        function initMobileMenu() {
+            const toggle = document.querySelector('.menu-toggle');
+            const nav = document.querySelector('.nav');
+
+            toggle.addEventListener('click', () => {
+                setMenuOpen(!nav.classList.contains('active'));
+            });
+
+            nav.addEventListener('click', (e) => {
+                if (e.target.classList.contains('nav-item')) setMenuOpen(false);
+            });
         }
 
         function renderWorks(category) {
             const grid = document.getElementById('worksGrid');
             grid.innerHTML = '';
-            
-            const filteredWorks = category === 'all' 
-                ? worksData 
+
+            const filteredWorks = category === 'all'
+                ? worksData
                 : worksData.filter(work => work.category === category);
-            
-            // 【优化】使用DocumentFragment减少DOM重绘
+
             const fragment = document.createDocumentFragment();
-            
+
             filteredWorks.forEach(work => {
                 const card = document.createElement('div');
                 card.className = 'work-card';
+                // 网格只加载缩略图; decoding="async" 避免图片解码阻塞主线程
                 card.innerHTML = `
-                    <!-- 【优化】图片懒加载 -->
-                    <img src="${work.src}" alt="${work.title}" class="work-image" loading="lazy">
+                    <div class="work-thumb">
+                        <img src="${work.thumb || work.src}" alt="${work.title}" class="work-image" loading="lazy" decoding="async">
+                    </div>
                     <div class="work-info">
                         <h3 class="work-title">${work.title}</h3>
                         <div class="work-meta">
-                            <span class="work-location">📍 ${work.location}</span>
+                            <span class="work-location">${work.location}</span>
                             <span class="work-category">${getCategoryName(work.category)}</span>
                         </div>
                     </div>
                 `;
                 card.addEventListener('click', () => {
-                    // 填充信息(标题/地点),再用共享模块打开模态框
+                    // 填充信息(标题/地点), 预览时再加载原图保证清晰度
                     const info = document.getElementById('modalInfo');
                     if (info) info.innerHTML = `<h3>${work.title}</h3><p>${work.location}</p>`;
                     if (window.imageZoom) window.imageZoom.open(work.src);
                 });
+                // 缩略图缺失时回退到原图; 仍失败则隐藏该项
+                const thumbImg = card.querySelector('img');
+                thumbImg.addEventListener('error', () => {
+                    if (thumbImg.dataset.fallback !== '1' && work.thumb) {
+                        thumbImg.dataset.fallback = '1';
+                        thumbImg.src = work.src;
+                    } else {
+                        card.style.display = 'none';
+                    }
+                });
                 fragment.appendChild(card);
             });
-            
-            // 【优化】一次性添加到DOM
+
             grid.appendChild(fragment);
         }
 
@@ -385,7 +428,7 @@
             const names = {
                 city: '城市风光',
                 portrait: '人像约拍',
-                nature: '自然风光',
+                nature: '猫猫日常',
                 street: '街头纪实'
             };
             return names[category] || '其他';
@@ -401,17 +444,6 @@
                 });
             });
         }
-
-        // 图片预览(滚轮缩放 + 双指捏合 + 拖动平移)由 JS/image-zoom.js 提供
-
-        // ==================== 【优化】防止滚动穿透 ====================
-        document.addEventListener('touchmove', function(e) {
-            // 如果菜单打开，阻止背景滚动
-            const nav = document.querySelector('.nav');
-            if (nav.classList.contains('active')) {
-                e.preventDefault();
-            }
-        }, { passive: false });
     </script>
 
     <!-- 共享图片放大预览模块 -->

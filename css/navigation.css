@@ -1,165 +1,144 @@
-/* ==================== 导航栏统一样式 ==================== */
-:root {
-    --primary: #4a90e2;
-    --primary-dark: #357abd;
-    --text-dark: #333;
-    --text-light: #666;
-    --white: #ffffff;
-    --gray-100: #f5f5f5;
-    --shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-    --transition: all 0.3s ease;
-}
+/* ============================================================
+ *  全站导航栏
+ *  - 默认: 暖纸半透明 + 吸顶
+ *  - 首页叠加模式: 在 .header 上再加 .header-overlay
+ *    (透明悬浮在 Hero 图上, 滚动后自动变回纸色)
+ * ============================================================ */
 
-/* From Uiverse.io by Cevorob */ 
-.burger {
-  position: relative;
-  width: 40px;
-  height: 30px;
-  background: transparent;
-  cursor: pointer;
-  display: block;
-}
-
-.burger input {
-  display: none;
-}
-
-.burger span {
-  display: block;
-  position: absolute;
-  height: 4px;
-  width: 100%;
-  background: black;
-  border-radius: 9px;
-  opacity: 1;
-  left: 0;
-  transform: rotate(0deg);
-  transition: .25s ease-in-out;
-}
-
-.burger span:nth-of-type(1) {
-  top: 0px;
-  transform-origin: left center;
-}
-
-.burger span:nth-of-type(2) {
-  top: 50%;
-  transform: translateY(-50%);
-  transform-origin: left center;
-}
-
-.burger span:nth-of-type(3) {
-  top: 100%;
-  transform-origin: left center;
-  transform: translateY(-100%);
-}
-
-.burger input:checked ~ span:nth-of-type(1) {
-  transform: rotate(45deg);
-  top: 0px;
-  left: 5px;
-}
-
-.burger input:checked ~ span:nth-of-type(2) {
-  width: 0%;
-  opacity: 0;
-}
-
-.burger input:checked ~ span:nth-of-type(3) {
-  transform: rotate(-45deg);
-  top: 28px;
-  left: 5px;
-}
-/* 导航栏容器 */
 .header {
     position: sticky;
     top: 0;
-    background: rgba(255, 255, 255, 0.95);
-    backdrop-filter: blur(10px);
     z-index: 1000;
-    transition: var(--transition);
-    border-bottom: 1px solid rgba(0,0,0,0.05);
+    /* 注: 不使用 backdrop-filter 毛玻璃 —— 吸顶导航叠加在滚动图片上时
+       每帧都要重新采样背景, 是滚动卡顿的常见原因; 纸色实底视觉几乎一致且更顺滑 */
+    background: var(--paper);
+    border-bottom: 1px solid var(--line);
+    transition: box-shadow 0.3s ease;
 }
 
 .header.scrolled {
-    box-shadow: var(--shadow);
+    background: var(--paper);
+    box-shadow: 0 8px 24px rgba(22, 21, 19, 0.07);
 }
 
 .header .container {
     display: flex;
-    justify-content: space-between;
     align-items: center;
-    padding: 15px 20px;
-    max-width: 1200px;
-    margin: 0 auto;
+    justify-content: space-between;
+    gap: 32px;
+    min-height: 76px;
+    padding-top: 10px;
+    padding-bottom: 10px;
 }
 
-/* Logo样式 */
+/* Logo */
 .logo {
-    font-size: 24px;
-    font-weight: bold;
-    color: var(--primary-dark);
+    font-family: var(--font-serif);
+    font-size: 21px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    color: var(--ink);
     margin: 0;
+    white-space: nowrap;
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    transition: color 0.4s ease;
+}
+
+.logo::after {
+    content: "PHOTOGRAPHY";
+    font-family: var(--font-sans);
+    font-size: 9.5px;
+    font-weight: 500;
+    letter-spacing: 0.34em;
+    color: var(--accent);
+    transform: translateY(-1px);
 }
 
 /* 导航菜单 */
 .nav {
     display: flex;
-    gap: 30px;
     align-items: center;
+    gap: 34px;
+    margin-left: auto;
 }
 
 .nav-item {
-    text-decoration: none;
-    color: var(--text-dark);
-    font-size: 16px;
-    padding: 8px 0;
     position: relative;
-    transition: var(--transition);
+    text-decoration: none;
+    color: rgba(22, 21, 19, 0.68);
+    font-size: 14px;
+    letter-spacing: 0.08em;
+    padding: 6px 0;
+    white-space: nowrap;
+    transition: color 0.3s ease;
+}
+
+.nav-item::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 1px;
+    background: var(--accent);
+    transform: scaleX(0);
+    transform-origin: right center;
+    transition: transform 0.4s cubic-bezier(0.22, 0.61, 0.36, 1);
 }
 
 .nav-item:hover,
 .nav-item.nav-active {
-    color: var(--primary);
+    color: var(--ink);
 }
 
+.nav-item:hover::after,
 .nav-item.nav-active::after {
-    content: '';
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    width: 100%;
-    height: 2px;
-    background: var(--primary);
+    transform: scaleX(1);
+    transform-origin: left center;
 }
 
-/* 登录注册按钮 */
+/* 登录 / 注册 */
+.header-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+}
+
 .header-right a {
-    margin-left: 15px;
-    padding: 8px 20px;
-    border-radius: 20px;
+    display: inline-block;
+    padding: 9px 20px;
+    border-radius: var(--radius-sm);
     text-decoration: none;
-    font-size: 14px;
+    font-size: 13px;
+    letter-spacing: 0.14em;
+    line-height: 1.4;
     transition: var(--transition);
+    white-space: nowrap;
 }
 
 .btn-login {
-    color: var(--primary);
-    border: 1px solid var(--primary);
+    color: var(--ink);
+    border: 1px solid var(--line-strong);
 }
 
 .btn-login:hover {
-    background: var(--primary);
-    color: var(--white);
+    border-color: var(--ink);
+    background: rgba(22, 21, 19, 0.04);
 }
 
 .btn-reg {
-    background: var(--primary);
-    color: var(--white);
+    background: var(--ink);
+    color: var(--paper-text);
+    border: 1px solid var(--ink);
 }
 
 .btn-reg:hover {
-    background: var(--primary-dark);
+    background: var(--accent-dark);
+    border-color: var(--accent-dark);
+    color: #fff;
 }
 
 /* 移动端菜单按钮 */
@@ -167,17 +146,81 @@
     display: none;
     background: none;
     border: none;
-    font-size: 24px;
+    font-size: 22px;
+    line-height: 1;
     cursor: pointer;
-    color: var(--text-dark);
+    color: var(--ink);
+    padding: 6px;
 }
 
-/* ==================== 响应式设计 ==================== */
-/* 断点 1024px:到这个宽度桌面排版已经塞不下,直接走汉堡菜单,
-   避免 nav-item 内部被挤成两行造成"双列"假象 */
-@media (max-width: 1024px) {
+/* ==================== 首页: 透明叠加模式 ==================== */
+.header-overlay {
+    position: fixed;
+    left: 0;
+    right: 0;
+    top: 0;
+    background: transparent;
+    border-bottom-color: transparent;
+    box-shadow: none;
+}
+
+.header-overlay:not(.scrolled) {
+    background: linear-gradient(to bottom, rgba(10, 10, 9, 0.6) 0%, rgba(10, 10, 9, 0) 100%);
+}
+
+.header-overlay:not(.scrolled) .logo,
+.header-overlay:not(.scrolled) .nav-item:hover,
+.header-overlay:not(.scrolled) .nav-item.nav-active {
+    color: #fff;
+}
+
+.header-overlay:not(.scrolled) .nav-item {
+    color: rgba(255, 255, 255, 0.78);
+}
+
+.header-overlay:not(.scrolled) .btn-login {
+    color: #fff;
+    border-color: rgba(255, 255, 255, 0.42);
+}
+
+.header-overlay:not(.scrolled) .btn-login:hover {
+    background: rgba(255, 255, 255, 0.12);
+    border-color: #fff;
+}
+
+.header-overlay:not(.scrolled) .btn-reg {
+    background: #f5f2ec;
+    color: var(--ink);
+    border-color: #f5f2ec;
+}
+
+.header-overlay:not(.scrolled) .btn-reg:hover {
+    background: var(--accent-soft);
+    border-color: var(--accent-soft);
+    color: var(--ink);
+}
+
+.header-overlay:not(.scrolled) .menu-toggle {
+    color: #fff;
+}
+
+.header-overlay.scrolled {
+    background: var(--paper);
+}
+
+/* ==================== 响应式 ==================== */
+@media (max-width: 1080px) {
     .header .container {
         flex-wrap: wrap;
+        gap: 0 16px;
+    }
+
+    .logo {
+        font-size: 19px;
+    }
+
+    .logo::after {
+        display: none;
     }
 
     .menu-toggle {
@@ -191,14 +234,57 @@
         top: 100%;
         left: 0;
         width: 100%;
-        background: var(--white);
+        margin-left: 0;
         flex-direction: column;
-        padding: 20px;
-        box-shadow: var(--shadow);
+        align-items: stretch;
+        gap: 0;
+        padding: 6px 24px 18px;
+        background: var(--paper);
+        border-bottom: 1px solid var(--line);
+        box-shadow: 0 24px 40px rgba(22, 21, 19, 0.12);
     }
 
     .nav.active {
         display: flex;
+    }
+
+    /* 菜单展开时锁住页面滚动 (替代非被动的 touchmove 监听, 避免拖慢触屏滚动) */
+    body.menu-open {
+        overflow: hidden;
+    }
+
+    .nav-item {
+        padding: 15px 2px;
+        font-size: 15px;
+        border-bottom: 1px solid var(--line);
+    }
+
+    .nav-item:last-child {
+        border-bottom: none;
+    }
+
+    .nav-item::after {
+        display: none;
+    }
+
+    .nav-item.nav-active {
+        color: var(--accent-dark);
+    }
+
+    /* 叠加模式: 展开的下拉菜单统一用纸色底, 保证可读性 */
+    .header-overlay:not(.scrolled) .nav {
+        background: var(--paper);
+        border-bottom-color: var(--line);
+    }
+
+    .header-overlay:not(.scrolled) .nav .nav-item {
+        color: rgba(22, 21, 19, 0.72);
+        border-bottom-color: var(--line);
+    }
+
+    .header-overlay:not(.scrolled) .nav .nav-item:hover,
+    .header-overlay:not(.scrolled) .nav .nav-item.nav-active {
+        color: var(--ink);
     }
 
     .header-right {

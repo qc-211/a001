@@ -2,132 +2,348 @@
 <html lang="zh-CN">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>个人中心 - 倾城的个人网站</title>
-    <!-- 共享样式:变量 → 基础 → 加载动画 → 导航 → 页脚 → 卡片 -->
+    <!-- 共享样式: 变量 → 基础 → 导航 → 页脚 -->
     <link rel="stylesheet" href="./css/variables.css">
     <link rel="stylesheet" href="./css/base.css">
-    <link rel="stylesheet" href="./css/加载动画.css">
     <link rel="stylesheet" href="./css/navigation.css">
     <link rel="stylesheet" href="./css/页脚.css">
-    <link rel="stylesheet" href="./css/card.css">
-    <link rel="stylesheet" href="./css/image-zoom.css">
     <style>
         /* ==================== 个人中心专属样式 ==================== */
 
-        /* 容器收紧 */
-        .container { max-width: 1000px; padding: 0 15px; }
+        /* 顶部个人信息 */
+        .profile-hero {
+            display: grid;
+            grid-template-columns: auto 1fr;
+            align-items: center;
+            gap: 24px 36px;
+            padding: 28px 0 48px;
+            border-bottom: 1px solid var(--line);
+            margin-bottom: 56px;
+        }
 
-        /* 技能标签 */
+        .avatar {
+            width: 132px;
+            height: 132px;
+            border-radius: 50%;
+            object-fit: cover;
+            padding: 6px;
+            background: #fff;
+            border: 1px solid var(--line-strong);
+            box-shadow: 0 14px 34px rgba(22, 21, 19, 0.1);
+            display: block;
+        }
+
+        .profile-info .eyebrow {
+            margin-bottom: 10px;
+        }
+
+        .profile-info h1 {
+            font-family: var(--font-serif);
+            font-size: 42px;
+            font-weight: 600;
+            letter-spacing: 0.12em;
+            line-height: 1.2;
+            color: var(--ink);
+            margin-bottom: 12px;
+        }
+
+        .profile-info .subtitle {
+            font-size: 15px;
+            letter-spacing: 0.1em;
+            color: var(--accent-dark);
+            margin-bottom: 8px;
+        }
+
+        .profile-info .location {
+            font-size: 13px;
+            letter-spacing: 0.12em;
+            color: var(--muted);
+        }
+
+        .profile-info .location::before {
+            content: '';
+            display: inline-block;
+            width: 16px;
+            height: 1px;
+            background: var(--accent);
+            vertical-align: middle;
+            margin-right: 8px;
+        }
+
+        /* 数据栏 */
+        .profile-stats {
+            grid-column: 1 / -1;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            margin-top: 14px;
+            padding-top: 32px;
+            border-top: 1px solid var(--line);
+        }
+
+        .profile-stats > div {
+            padding-left: 32px;
+            border-left: 1px solid var(--line);
+        }
+
+        .profile-stats > div:first-child {
+            padding-left: 0;
+            border-left: none;
+        }
+
+        .stat-number {
+            display: block;
+            font-family: var(--font-serif);
+            font-size: 40px;
+            font-weight: 600;
+            line-height: 1.1;
+            letter-spacing: 0.02em;
+            color: var(--ink);
+        }
+
+        .stat-number .unit {
+            font-size: 18px;
+            font-weight: 400;
+            color: var(--accent-dark);
+            margin-left: 4px;
+        }
+
+        .stat-label {
+            display: block;
+            margin-top: 10px;
+            font-size: 12.5px;
+            letter-spacing: 0.16em;
+            color: var(--muted);
+        }
+
+        /* 正文双栏 */
+        .profile-grid {
+            display: grid;
+            grid-template-columns: 1.22fr 1fr;
+            gap: 72px;
+            align-items: start;
+            padding-bottom: 96px;
+        }
+
+        .block-title {
+            display: flex;
+            align-items: baseline;
+            gap: 12px;
+            font-family: var(--font-serif);
+            font-size: 25px;
+            font-weight: 600;
+            letter-spacing: 0.08em;
+            color: var(--ink);
+            margin-bottom: 26px;
+        }
+
+        .block-title span {
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: 12px;
+            font-weight: 400;
+            letter-spacing: 0.12em;
+            color: var(--accent-dark);
+        }
+
+        .about-text {
+            font-size: 16px;
+            line-height: 2.05;
+            letter-spacing: 0.02em;
+            color: var(--ink-text);
+        }
+
+        .skills-block {
+            margin-top: 42px;
+        }
+
+        .mini-title {
+            font-family: var(--font-sans);
+            font-size: 11.5px;
+            font-weight: 500;
+            letter-spacing: 0.26em;
+            color: var(--muted);
+            margin-bottom: 16px;
+        }
+
         .skills-container {
             display: flex;
             flex-wrap: wrap;
             gap: 10px;
-            margin-top: 15px;
         }
 
         .skill-tag {
-            background: var(--gray-100);
-            color: var(--primary-dark);
-            padding: 6px 16px;
-            border-radius: 20px;
-            font-size: 14px;
-            font-weight: 500;
+            padding: 8px 17px;
+            border: 1px solid var(--line);
+            border-radius: 999px;
+            background: transparent;
+            color: var(--ink-text);
+            font-size: 13px;
+            letter-spacing: 0.06em;
             transition: var(--transition);
+            cursor: default;
         }
 
         .skill-tag:hover {
-            background: var(--primary);
-            color: var(--white);
+            background: var(--ink);
+            border-color: var(--ink);
+            color: var(--paper-text);
         }
 
-        /* 统计数据 */
-        .stats-grid {
+        /* 联系方式列表 */
+        .contact-list > div {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-            gap: 15px;
-            margin-top: 20px;
+            grid-template-columns: 88px 1fr;
+            gap: 16px;
+            align-items: baseline;
+            padding: 17px 0;
+            border-bottom: 1px solid var(--line);
         }
 
-        .stat-item {
-            background: var(--gray-100);
-            padding: 20px;
-            border-radius: 8px;
-            text-align: center;
-            transition: var(--transition);
+        .contact-list > div:first-child {
+            border-top: 1px solid var(--line);
         }
 
-        .stat-item:hover {
-            transform: translateY(-3px);
-            box-shadow: var(--shadow);
+        .contact-list dt {
+            font-size: 12px;
+            letter-spacing: 0.16em;
+            color: var(--muted);
         }
 
-        .stat-number {
-            font-size: 24px;
-            font-weight: bold;
-            color: var(--primary);
-            display: block;
+        .contact-list dd {
+            font-size: 15px;
+            line-height: 1.75;
+            color: var(--ink);
+            letter-spacing: 0.02em;
+            word-break: break-word;
         }
 
-        .stat-label {
-            font-size: 13px;
-            color: var(--text-light);
-            margin-top: 5px;
+        .contact-list dd small {
+            font-size: 12.5px;
+            color: var(--muted);
+            letter-spacing: 0.04em;
         }
 
-        /* 作品预览 */
-        .works-preview {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-            gap: 15px;
-            margin-top: 20px;
+        .contact-list a {
+            color: var(--ink);
+            text-decoration: none;
+            border-bottom: 1px solid var(--line-strong);
+            padding-bottom: 2px;
+            transition: color 0.3s ease, border-color 0.3s ease;
         }
 
-        .work-item {
-            aspect-ratio: 1;
-            border-radius: 8px;
-            overflow: hidden;
-            cursor: pointer;
-            transition: var(--transition);
+        .contact-list a:hover {
+            color: var(--accent-dark);
+            border-color: var(--accent);
         }
 
-        .work-item:hover {
-            transform: scale(1.05);
+        .notice {
+            margin-top: 40px;
         }
 
-        .work-item img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
+        .notice ul li {
+            position: relative;
+            padding-left: 20px;
+            margin-bottom: 9px;
+            font-size: 14px;
+            line-height: 1.8;
+            color: var(--muted);
         }
 
-        /* 移动端 */
+        .notice ul li::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 12px;
+            width: 10px;
+            height: 1px;
+            background: var(--accent);
+        }
+
+        /* 响应式 */
+        @media (max-width: 900px) {
+            .profile-grid {
+                grid-template-columns: 1fr;
+                gap: 52px;
+                padding-bottom: 64px;
+            }
+        }
+
         @media (max-width: 768px) {
-            .stats-grid { grid-template-columns: repeat(2, 1fr); }
-        }
-        @media (max-width: 480px) {
-            .stats-grid { grid-template-columns: 1fr; }
-            .works-preview { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+            .profile-hero {
+                grid-template-columns: 1fr;
+                justify-items: center;
+                text-align: center;
+                gap: 20px;
+                padding: 12px 0 36px;
+                margin-bottom: 40px;
+            }
+            .profile-info .eyebrow {
+                justify-content: center;
+            }
+            .avatar {
+                width: 108px;
+                height: 108px;
+            }
+            .profile-info h1 {
+                font-size: 32px;
+                margin-bottom: 10px;
+            }
+            .profile-info .subtitle {
+                font-size: 13.5px;
+            }
+            .profile-stats {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 26px 0;
+                margin-top: 6px;
+                padding-top: 28px;
+                width: 100%;
+                text-align: left;
+            }
+            .profile-stats > div {
+                padding-left: 20px;
+            }
+            .profile-stats > div:nth-child(3) {
+                padding-left: 0;
+                border-left: none;
+            }
+            .stat-number {
+                font-size: 32px;
+            }
+            .stat-number .unit {
+                font-size: 15px;
+            }
+            .stat-label {
+                font-size: 11.5px;
+                letter-spacing: 0.1em;
+            }
+            .block-title {
+                font-size: 22px;
+                margin-bottom: 20px;
+            }
+            .about-text {
+                font-size: 15px;
+            }
+            .contact-list > div {
+                grid-template-columns: 76px 1fr;
+                gap: 12px;
+            }
         }
     </style>
 </head>
 <body>
-    <!-- 加载动画 -->
-    <div class="loading-container">
-        <div class="loading-spinner"></div>
-    </div>
-
     <!-- 导航栏 -->
     <header class="header">
         <div class="container">
             <h1 class="logo">倾城的个人博客</h1>
-            <button class="menu-toggle">☰</button>
+            <button class="menu-toggle" aria-label="打开菜单">☰</button>
             <nav class="nav">
                 <a class="nav-item" href="./首页.html">首页</a>
                 <a class="nav-item" href="./列表.html">精选作品</a>
                 <a class="nav-item" href="./作品集.html">作品集</a>
-                <a class="nav-item" href="./约拍.html">互免约拍</a>
-                <a class="nav-item nav-active" href="#">个人中心</a>
+                <a class="nav-item" href="./约拍.html">约拍须知</a>
+                <a class="nav-item nav-active" href="./个人中心.html">个人中心</a>
+                <a class="nav-item" href="./圣诞树/AE-MerryChristmas.html">圣诞树</a>
             </nav>
             <div class="header-right">
                 <a href="./登录.html" class="btn-login">登录</a>
@@ -138,78 +354,87 @@
 
     <main>
         <div class="container">
-            <!-- 个人信息卡片 -->
-            <div class="profile-card">
+            <!-- 个人信息 -->
+            <section class="profile-hero">
                 <img src="./src/ima/微信图片_20250925132121_39_337.jpg" alt="个人头像" class="avatar">
                 <div class="profile-info">
-                    <h1>倾城</h1>
-                    <p class="subtitle">自由摄影师 | 摄影创作者</p>
-                    <p class="location">📍 重庆 · 主城区</p>
+                    <p class="eyebrow">Photographer · 摄影师</p>
+                    <h1>倾诚</h1>
+                    <p class="subtitle">自由摄影师 · 摄影创作者</p>
+                    <p class="location">重庆 · 主城区</p>
                 </div>
-            </div>
-
-            <!-- 个人简介 -->
-            <div class="content-card">
-                <h2>📖 关于我</h2>
-                <p>我是一名常驻重庆的大学生，专注于人像写真、城市风光。摄影对我来说不仅是记录，更是表达情感和故事的方式。我擅长在自然光环境下捕捉人物最真实动人的瞬间，也喜欢探索城市中的独特视角。</p>
-                
-            </div>
-
-            <!-- 技能专长 -->
-            <div class="content-card">
-                <h2>💡 技能专长</h2>
-                <div class="skills-container">
-                    <span class="skill-tag">人像摄影</span>
-                    <span class="skill-tag">自然光拍摄</span>
-                    <span class="skill-tag">后期精修</span>
-                    <span class="skill-tag">城市风光</span>
-                    <span class="skill-tag">像素蛋糕</span>
-                    <span class="skill-tag">Lightroom</span>
-                    <span class="skill-tag">Photoshop</span>
-                </div>
-            </div>
-
-            <!-- 统计数据 -->
-            <div class="content-card">
-                <h2>📊 拍摄数据</h2>
-                <div class="stats-grid">
-                    <div class="stat-item">
+                <div class="profile-stats">
+                    <div>
                         <span class="stat-number">200+</span>
                         <span class="stat-label">拍摄场次</span>
                     </div>
-                    <div class="stat-item">
+                    <div>
                         <span class="stat-number">100+</span>
                         <span class="stat-label">精修作品</span>
                     </div>
-                    <div class="stat-item">
+                    <div>
                         <span class="stat-number">10+</span>
                         <span class="stat-label">合作模特</span>
                     </div>
-                    <div class="stat-item">
-                        <span class="stat-number">3年</span>
+                    <div>
+                        <span class="stat-number">3<span class="unit">年</span></span>
                         <span class="stat-label">从业经验</span>
                     </div>
                 </div>
-            </div>
+            </section>
 
-            <!-- 联系方式 -->
-            <div class="content-card">
-                <h2>📞 联系方式</h2>
-                <p><strong>邮箱：</strong>2196353107@qq.com</p>
-                <p><strong>微信：</strong>c2196353107（注明"约拍"）</p>
-                <p><strong>常驻地点：</strong>重庆主城区，可协商周边地区</p>
-                <p><strong>拍摄时间：</strong>周末及节假日为主，工作日需提前预约</p>
-            </div>
-            <!-- 注意事项 -->
-            <div class="content-card">
-                <h2>⚠️ 网站须知</h2>
-                <ul>
-                    <li>本网站均为原创</li>
-                    <li>未经许可，禁止转载和商用</li>
-                </ul>
-            </div>
-          
-                </div>
+            <div class="profile-grid">
+                <!-- 关于我 + 技能 -->
+                <section>
+                    <h2 class="block-title"><span>01</span>关于我</h2>
+                    <p class="about-text">
+                        我是一名常驻重庆的大学生，专注于人像写真、城市风光。摄影对我来说不仅是记录，更是表达情感和故事的方式。我擅长在自然光环境下捕捉人物最真实动人的瞬间，也喜欢探索城市中的独特视角。
+                    </p>
+
+                    <div class="skills-block">
+                        <h3 class="mini-title">技能专长</h3>
+                        <div class="skills-container">
+                            <span class="skill-tag">人像摄影</span>
+                            <span class="skill-tag">自然光拍摄</span>
+                            <span class="skill-tag">后期精修</span>
+                            <span class="skill-tag">城市风光</span>
+                            <span class="skill-tag">像素蛋糕</span>
+                            <span class="skill-tag">Lightroom</span>
+                            <span class="skill-tag">Photoshop</span>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 联系方式 + 须知 -->
+                <section>
+                    <h2 class="block-title"><span>02</span>联系方式</h2>
+                    <dl class="contact-list">
+                        <div>
+                            <dt>邮箱</dt>
+                            <dd><a href="mailto:2196353107@qq.com">2196353107@qq.com</a></dd>
+                        </div>
+                        <div>
+                            <dt>微信</dt>
+                            <dd>c2196353107 <small>（注明“约拍”）</small></dd>
+                        </div>
+                        <div>
+                            <dt>常驻地点</dt>
+                            <dd>重庆主城区，可协商周边地区</dd>
+                        </div>
+                        <div>
+                            <dt>拍摄时间</dt>
+                            <dd>周末及节假日为主，工作日需提前预约</dd>
+                        </div>
+                    </dl>
+
+                    <div class="notice">
+                        <h3 class="mini-title">网站须知</h3>
+                        <ul>
+                            <li>本网站均为原创</li>
+                            <li>未经许可，禁止转载和商用</li>
+                        </ul>
+                    </div>
+                </section>
             </div>
         </div>
     </main>
@@ -217,50 +442,77 @@
     <!-- 页脚 -->
     <footer class="footer">
         <div class="container">
-            <h3>倾城的个人网站</h3>
-            <p class="footer-desc">用镜头捕捉生活中的美好瞬间，记录时光的痕迹</p>
-            <div class="divider"></div>
-            <p class="copyright">© 2025 倾城的个人网站 | 自由摄影师作品展示</p>
-            <p class="copyright">联系方式：2196353107@qq.com | 约拍请私信</p>
+            <div class="footer-top">
+                <div class="footer-brand">
+                    <p class="footer-logo">倾诚<span>QINGCHENG · PHOTOGRAPHY</span></p>
+                    <p class="footer-desc">用镜头捕捉生活中的美好瞬间，记录时光的痕迹。</p>
+                </div>
+                <div class="footer-cols">
+                    <div class="footer-col">
+                        <h4>导航</h4>
+                        <a href="./首页.html">首页</a>
+                        <a href="./列表.html">精选作品</a>
+                        <a href="./作品集.html">作品集</a>
+                        <a href="./约拍.html">约拍须知</a>
+                        <a href="./个人中心.html">个人中心</a>
+                    </div>
+                    <div class="footer-col">
+                        <h4>联系</h4>
+                        <a href="mailto:2196353107@qq.com">2196353107@qq.com</a>
+                        <span>微信 c2196353107</span>
+                        <span>重庆 · 主城区</span>
+                    </div>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>© 2026 倾城的个人网站 · 自由摄影师作品展示</p>
+                <p>本网站作品均为原创 · 未经授权禁止商用转载</p>
+            </div>
         </div>
     </footer>
 
+    <button class="back-to-top" aria-label="回到顶部">↑</button>
+
     <script>
         window.addEventListener('DOMContentLoaded', () => {
-            setTimeout(() => document.body.classList.add('loaded'), 300);
-            
+            initHeaderScroll();
             initMobileMenu();
             initBackToTop();
         });
 
+        function initHeaderScroll() {
+            const header = document.querySelector('.header');
+            const onScroll = () => header.classList.toggle('scrolled', window.scrollY > 40);
+            window.addEventListener('scroll', onScroll, { passive: true });
+            onScroll();
+        }
+
         function initMobileMenu() {
             const toggle = document.querySelector('.menu-toggle');
             const nav = document.querySelector('.nav');
-            
+
             toggle.addEventListener('click', () => {
-                nav.classList.toggle('active');
-                toggle.textContent = nav.classList.contains('active') ? '✕' : '☰';
+                const open = nav.classList.toggle('active');
+                toggle.textContent = open ? '✕' : '☰';
+                toggle.setAttribute('aria-label', open ? '关闭菜单' : '打开菜单');
+            });
+
+            nav.addEventListener('click', (e) => {
+                if (e.target.classList.contains('nav-item')) {
+                    nav.classList.remove('active');
+                    toggle.textContent = '☰';
+                }
             });
         }
 
         function initBackToTop() {
-            const btn = document.querySelector('.back-to-top') || createBackToTopBtn();
+            const btn = document.querySelector('.back-to-top');
             window.addEventListener('scroll', () => {
-                btn.classList.toggle('visible', window.scrollY > 300);
-            });
+                btn.classList.toggle('visible', window.scrollY > 400);
+            }, { passive: true });
             btn.addEventListener('click', () => {
                 window.scrollTo({ top: 0, behavior: 'smooth' });
             });
-        }
-
-        function createBackToTopBtn() {
-            // 样式由 css/页脚.css 提供,这里只创建元素并绑定行为
-            const btn = document.createElement('button');
-            btn.className = 'back-to-top';
-            btn.setAttribute('aria-label', '回到顶部');
-            btn.innerHTML = '↑';
-            document.body.appendChild(btn);
-            return btn;
         }
     </script>
 </body>
